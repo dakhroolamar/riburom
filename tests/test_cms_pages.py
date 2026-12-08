@@ -118,14 +118,14 @@ class CmsPagesTests(unittest.TestCase):
         try:
             config = json.loads(original or '{}')
             config.setdefault('theme', {})['gallery_behavior'] = {
-                'home_gallery': {'autoplay': True, 'interval': 7000, 'ratio': '3/2'},
+                'home_gallery': {'autoplay': False, 'interval': 7000, 'ratio': '3/2'},
             }
             settings.public_config_json = json.dumps(config)
             self.db.session.commit()
             html = self.client.get('/').get_data(as_text=True)
             self.assertIn('data-gallery-interval="6000"', html)
             self.assertIn('--gallery-ratio:16/9', html)
-            self.assertNotIn('data-cms-gallery data-gallery-autoplay', html)
+            self.assertIn('data-rb-river-gallery data-cms-gallery data-gallery-autoplay', html)
         finally:
             settings.public_config_json = original
             self.db.session.commit()

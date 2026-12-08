@@ -220,6 +220,6 @@ async function captureRealPhotoEvidence(page) {
   await page.locator(river+' [data-gallery-next]').click(); await changed(page,beforeNext,2000);
   assert.deepEqual(errors,[]);
   await captureRealPhotoEvidence(page);
-  console.log('PASS: CMS content/media/design, saved ordering and metadata, picker, library, desktop/390px; production river autoplay, hover, manual resume, explicit pause, offscreen, reduced motion and keyboard.');
+  console.log('PASS: CMS content-only controls, saved ordering and metadata, picker, library, desktop/390px; production river autoplay, hover, manual resume, explicit pause, offscreen, reduced motion and keyboard.');
  } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
