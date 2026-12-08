@@ -5,6 +5,8 @@ on:
     branches: [codex/cloudflare-free-hosting]
     paths:
       - 'app.py'
+      - 'templates/**'
+      - 'static/**'
       - 'deploy/cloudflare/**'
       - '.github/workflows/cloudflare-production-candidate.yml'
       - 'tests/test_cloudflare_candidate.py'

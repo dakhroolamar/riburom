@@ -14,7 +14,7 @@ class PaperUiContractTests(unittest.TestCase):
                 self.assertIn(f'home_order_index.{section}', source)
         for binding in ('public.content.hero_title', 'public.content.hero_subtitle',
                         'name="csrf_token"',
-                        'action="/send_message"', 'name="tour_interest"'):
+                        "action=\"{{ url_for('send_message') }}\"", 'name="tour_interest"'):
             self.assertIn(binding, source)
 
     def test_paper_typography_respects_cms_font_tokens(self):

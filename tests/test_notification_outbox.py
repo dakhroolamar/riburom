@@ -137,6 +137,7 @@ class NotificationOutboxIntegrationTests(unittest.TestCase):
             assert fallback.history[0].status_code == 303
             assert fallback.history[0].location == '/#travel-enquiry-feedback'
             page = fallback.data.decode()
+            assert '<form id="travel-enquiry-form" action="/send_message" method="post"' in page
             assert page.count('Your enquiry has been sent') == 1
             assert page.index('id="travel-enquiry-feedback"') < page.index('Your enquiry has been sent')
             """
