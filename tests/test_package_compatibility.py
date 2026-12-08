@@ -8,6 +8,7 @@ class PackageCompatibilityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.db_path = configure_isolated_sqlite('package_compatibility')
 
+        import wsgi
         from app import app, db, run_deploy_bootstrap
         from models import Package, User
 
