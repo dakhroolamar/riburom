@@ -125,7 +125,11 @@ def collection_media(key, legacy=True, collections=None):
 
 
 def gallery_settings(key):
-    return {'autoplay': key in ('hero', 'home_gallery'), 'interval': 6000, 'ratio': '4/3' if key.startswith('tour-') else '16/9'}
+    return {
+        'autoplay': key in ('hero', 'home_gallery'),
+        'interval': 1000 if key == 'home_gallery' else 6000,
+        'ratio': '4/3' if key.startswith('tour-') else '16/9',
+    }
 
 
 def public_tour_cards(*order_by, limit=None):

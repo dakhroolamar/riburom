@@ -842,10 +842,67 @@ body.rb-public-site.rb-studio-public .rb-about-hero { background:var(--rb-studio
 .rb-studio-public .rb-reference-gallery.has-river-gallery{width:100%;margin-inline:auto;padding-top:0;border-bottom:1px solid var(--rb-studio-line)}
 .rb-studio-public .rb-reference-gallery .rb-river-gallery-track{height:auto}
 .rb-studio-public .rb-reference-gallery .cms-loop-gallery .cms-gallery-track{display:grid;overflow:hidden;scroll-snap-type:none;aspect-ratio:calc(var(--gallery-ratio,16/9)/.7);border-radius:0}
-.rb-studio-public .rb-reference-gallery .cms-loop-gallery .cms-gallery-track figure{grid-area:1/1;aspect-ratio:auto;height:100%;opacity:0;transition:opacity 450ms ease-in-out;pointer-events:none}
+.rb-studio-public .rb-reference-gallery .cms-loop-gallery .cms-gallery-track figure{grid-area:1/1;aspect-ratio:auto;height:100%;opacity:0;transition:opacity 180ms ease-out;pointer-events:none}
 .rb-studio-public .rb-reference-gallery .cms-loop-gallery .cms-gallery-track figure.is-current{opacity:1;z-index:1}
-.rb-studio-public .rb-reference-gallery .cms-gallery-controls{justify-content:center;padding:16px 100px 16px 16px;position:relative}
+.rb-studio-public .rb-river-pause {
+  position:absolute;
+  top:12px;
+  right:12px;
+  z-index:2;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:var(--rb-studio-paper);
+  color:var(--rb-studio-pine);
+  opacity:0;
+  pointer-events:none;
+}
+.rb-studio-public .rb-river-pause:focus-visible { opacity:1; pointer-events:auto; }
+@media(prefers-reduced-motion:reduce) {
+  .rb-studio-public .rb-reference-gallery .cms-loop-gallery .cms-gallery-track figure { transition:none; }
+  .rb-studio-public .rb-river-pause { display:none; }
+}
 .rb-studio-public .rb-reference-landscape .rb-home-landscape-photo{width:100%;height:100%;object-fit:cover}
 @media(max-width:767px){
   .rb-studio-public .rb-reference-gallery .cms-loop-gallery .cms-gallery-track{aspect-ratio:calc(4/3/.7)}
+  .rb-studio-public .rb-story-art.rb-about-gallery-host {
+    width:100%;
+    max-height:none;
+    aspect-ratio:auto;
+    order:2;
+    overflow:hidden;
+    border-radius:9px;
+  }
+  .rb-studio-public .rb-about-gallery-fallback { aspect-ratio:16/10; }
+  .rb-studio-public .rb-about-flip {
+    height:auto;
+    min-height:0;
+    background:var(--rb-studio-mist);
+  }
+  .rb-studio-public .rb-about-flip-page {
+    position:relative;
+    aspect-ratio:16/10;
+  }
+  .rb-studio-public .rb-about-flip .cms-about-caption {
+    position:static;
+    padding:8px 12px;
+    background:transparent;
+    color:var(--rb-studio-muted);
+  }
+  .rb-studio-public .rb-about-flip-nav:not([hidden]) {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    padding:2px 8px;
+  }
+  .rb-studio-public .rb-about-flip-nav :is(.rb-about-flip-button,.rb-about-flip-counter) {
+    position:static;
+    transform:none;
+    background:transparent;
+    color:var(--rb-studio-pine);
+    box-shadow:none;
+    backdrop-filter:none;
+  }
+  .rb-studio-public .rb-about-flip-nav .rb-about-flip-button { width:44px; height:44px; border:0; font-size:1.5rem; }
 }

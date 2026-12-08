@@ -13,8 +13,7 @@ async function imageReady(page, selector) {
 }
 async function changed(page, start, timeout=8500) {
   await page.waitForFunction(start => document.querySelector('[data-rb-river-gallery]').dataset.galleryIndex !== start, start, {timeout});
-  // The gallery uses a 450ms opacity transition. Waiting a fixed 500ms is
-  // flaky under loaded CI browsers; observe the actual settled visual state.
+  // Observe the settled visual state after the opacity transition.
   await page.waitForFunction(() => {
     const gallery=document.querySelector('[data-rb-river-gallery]');
     if (!gallery) return false;
@@ -81,7 +80,7 @@ async function captureRealPhotoEvidence(page) {
       const pause = page.locator(river+' [data-gallery-pause]');
       if (await pause.isVisible()) {
         const pressed = await pause.getAttribute('aria-pressed');
-        if (pressed !== 'true') await pause.click();
+        if (pressed !== 'true') await pause.press('Enter');
       }
       for (let index=0; index<photos.length; index++) {
         const photo = photos[index];
@@ -173,35 +172,42 @@ async function captureRealPhotoEvidence(page) {
   assert.ok(host && bounds.width>=host.width-2 && bounds.width<=host.width+2,'Desktop gallery fills its editorial media column');
   assert.ok(bounds.x>=host.x-2 && bounds.x+bounds.width<=host.x+host.width+2,'Desktop gallery stays within its media column');
   assert.ok(bounds.x>=-2 && bounds.x+bounds.width<=1442,'Desktop gallery stays within the viewport without overflow');
+  assert.equal(await page.locator(river).getAttribute('data-gallery-interval'),'1000');
+  assert.equal(await page.locator(river+' .cms-gallery-controls').count(),0);
+  const pause=page.locator(river+' [data-gallery-pause]');
+  assert.equal(await pause.evaluate(el=>getComputedStyle(el).opacity),'0','Playback button is hidden at rest');
   const start=await page.locator(river).getAttribute('data-gallery-index');
   await page.locator(river).hover();
-  await page.waitForTimeout(6500);
+  await page.waitForTimeout(1600);
   assert.equal(await page.locator(river).getAttribute('data-gallery-index'),start,'Hover pauses autoplay');
   await page.mouse.move(0,0);
   await page.screenshot({path:OUT+'/gallery-before-autoplay.png'});
-  await changed(page,start);
+  await changed(page,start,2200);
   await page.screenshot({path:OUT+'/gallery-after-autoplay.png'});
+  const track=page.locator(river+' .cms-gallery-track');
+  await track.focus();
   const auto=await page.locator(river).getAttribute('data-gallery-index');
-  await page.locator(river+' [data-gallery-next]').click(); await changed(page,auto,2000);
+  await track.press('ArrowRight'); await changed(page,auto,2000);
   const manual=await page.locator(river).getAttribute('data-gallery-index');
-  await page.waitForTimeout(6500);
-  assert.equal(await page.locator(river).getAttribute('data-gallery-index'),manual,'Manual input must pause autoplay');
-  await visibleGallery(page);
-  await page.mouse.move(0,0);
-  await changed(page,manual,7500);
-  await page.locator(river+' [data-gallery-pause]').click();
-  await page.mouse.move(0,0);
+  await page.waitForTimeout(1600);
+  assert.equal(await page.locator(river).getAttribute('data-gallery-index'),manual,'Keyboard focus pauses autoplay');
+  await track.evaluate(el=>el.blur());
+  await changed(page,manual,2200);
+  await pause.press('Enter');
+  assert.equal(await pause.getAttribute('aria-pressed'),'true');
+  await pause.evaluate(el=>el.blur());
   const paused=await page.locator(river).getAttribute('data-gallery-index');
-  await page.waitForTimeout(6500);
+  await page.waitForTimeout(1600);
   assert.equal(await page.locator(river).getAttribute('data-gallery-index'),paused,'Explicit pause');
-  await page.locator(river+' [data-gallery-pause]').click();
-  await visibleGallery(page);
-  await page.mouse.move(0,0); await changed(page,paused);
+  await pause.press('Enter');
+  await pause.evaluate(el=>el.blur());
+  await changed(page,paused,2200);
   await page.locator('#rb-home-contact').scrollIntoViewIfNeeded();
-  const off=await page.locator(river).getAttribute('data-gallery-index'); await page.waitForTimeout(6500);
+  const off=await page.locator(river).getAttribute('data-gallery-index');
+  await page.waitForTimeout(1600);
   assert.equal(await page.locator(river).getAttribute('data-gallery-index'),off,'Offscreen pause');
   await page.emulateMedia({reducedMotion:'reduce'}); await page.locator(river).scrollIntoViewIfNeeded();
-  await page.waitForTimeout(6500); assert.equal(await page.locator(river).getAttribute('data-gallery-index'),off,'Reduced motion');
+  await page.waitForTimeout(1600); assert.equal(await page.locator(river).getAttribute('data-gallery-index'),off,'Reduced motion');
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.setViewportSize({width:390,height:844});
   await page.goto(BASE+'/workspace/pages/home#home_gallery'); await page.locator('#image-preview img').waitFor();
@@ -209,17 +215,35 @@ async function captureRealPhotoEvidence(page) {
   await page.goto(BASE+'/'); await page.locator(river+'[data-gallery-ready="true"]').waitFor();
   await page.locator(river).scrollIntoViewIfNeeded(); await noOverflow(page);
   const size=await page.locator(river+' figure').first().boundingBox();
-  assert.ok(Math.abs(size.width/size.height-(4/3/0.7))<0.02,`Mobile gallery uses the configured reduced height: ${size.width} × ${size.height}`);
+  assert.ok(Math.abs(size.width/size.height-(4/3/0.7))<0.02,`Mobile gallery uses the configured reduced height: ${size.width} Ã— ${size.height}`);
   await page.screenshot({path:OUT+'/gallery-mobile-390.png'});
   await page.locator(river+' .cms-gallery-track').focus();
   const beforeKey=await page.locator(river).getAttribute('data-gallery-index');
   await page.keyboard.press('ArrowRight'); await changed(page,beforeKey,2000);
   const beforePrevious=await page.locator(river).getAttribute('data-gallery-index');
-  await page.locator(river+' [data-gallery-prev]').click(); await changed(page,beforePrevious,2000);
-  const beforeNext=await page.locator(river).getAttribute('data-gallery-index');
-  await page.locator(river+' [data-gallery-next]').click(); await changed(page,beforeNext,2000);
+  await page.keyboard.press('ArrowLeft'); await changed(page,beforePrevious,2000);
+  for (const width of [390,583]) {
+    await page.setViewportSize({width,height:839});
+    const about=page.locator('[data-rb-about-flip]:not([hidden])');
+    const photo=await about.locator('img').boundingBox();
+    const frame=await page.locator('#rb-home-about .rb-story-grid').boundingBox();
+    assert.ok(photo.width >= frame.width - 2,'Mobile About photo fills the content column');
+    const index=about.locator('[data-rb-about-counter]');
+    const start=await index.textContent();
+    await about.getByRole('button',{name:'Next About image'}).click();
+    assert.notEqual(await index.textContent(),start);
+    const button=page.getByRole('button',{name:'Share your experience',exact:true});
+    const dialog=page.getByRole('dialog',{name:'Share your experience'});
+    await button.click();
+    await dialog.getByLabel('Your public name').fill('Browser QA');
+    await noOverflow(page);
+    await dialog.screenshot({path:OUT+'/review-dialog-'+width+'.png'});
+    await page.keyboard.press('Escape');
+    assert.equal(await dialog.count(),0);
+    assert.ok(await button.evaluate(el=>el===document.activeElement));
+  }
   assert.deepEqual(errors,[]);
   await captureRealPhotoEvidence(page);
-  console.log('PASS: CMS content-only controls, saved ordering and metadata, picker, library, desktop/390px; production river autoplay, hover, manual resume, explicit pause, offscreen, reduced motion and keyboard.');
+  console.log('PASS: CMS content-only controls, saved ordering and metadata, picker, library, desktop/390px; one-second gallery autoplay, accessible pause, mobile About, and the review dialog.');
  } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

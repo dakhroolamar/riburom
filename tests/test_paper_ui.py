@@ -42,7 +42,7 @@ class PaperUiContractTests(unittest.TestCase):
         self.assertIn('pointer-events:auto!important', css)
         self.assertIn('[data-reveal]{opacity:1;', css)
         self.assertIn("ri-burom-home-fixes.css') }}?v=9", home)
-        self.assertIn("ri-burom-home-fixes.js') }}?v=11", home)
+        self.assertIn("ri-burom-home-fixes.js') }}?v=12", home)
         self.assertNotIn('ri-burom-home-fixes', landscape)
 
     def test_home_gallery_interactions_are_cms_driven(self):
@@ -56,8 +56,8 @@ class PaperUiContractTests(unittest.TestCase):
         self.assertIn('data-gallery-prev', gallery_template)
         self.assertIn('data-gallery-next', gallery_template)
         self.assertIn('data-gallery-pause', gallery_template)
-        self.assertIn('data-gallery-prev', home)
-        self.assertIn('data-gallery-next', home)
+        self.assertNotIn('data-gallery-prev', home)
+        self.assertNotIn('data-gallery-next', home)
         self.assertIn('data-gallery-pause', home)
         self.assertIn('class="rb-rail-button" type="button" data-rb-rail-prev', home)
         self.assertIn('class="rb-rail-button" type="button" data-rb-rail-next', home)
@@ -120,7 +120,7 @@ class PaperUiContractTests(unittest.TestCase):
         for water_token in ('#4fa8c7', '#c4e9e9', '#85c4cf'):
             self.assertNotIn(water_token, landscape)
             self.assertNotIn(water_token, about_fallback)
-        self.assertIn("ri-burom-home-fixes.js') }}?v=11", home)
+        self.assertIn("ri-burom-home-fixes.js') }}?v=12", home)
 
     def test_marketplace_form_and_shared_footer_remain(self):
         provider = (ROOT / 'templates/marketplace_provider.html').read_text(encoding='utf-8')

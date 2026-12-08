@@ -10,7 +10,8 @@
     const pause = gallery.querySelector('[data-gallery-pause]');
     let current = 0;
     let timer, visible = false, paused = false, hovered = gallery.matches(':hover'), focused = false, held = false;
-    const interval = [5000, 6000, 7000].includes(Number(gallery.dataset.galleryInterval)) ? Number(gallery.dataset.galleryInterval) : 6000;
+    const requestedInterval = Number(gallery.dataset.galleryInterval);
+    const interval = [1000, 5000, 6000, 7000].includes(requestedInterval) ? requestedInterval : 6000;
     const load = n => {
       const img = slides[n]?.querySelector('img');
       if (!img) return;

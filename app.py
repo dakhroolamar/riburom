@@ -731,19 +731,19 @@ def publish_review():
     comment = request.form.get('comment', '').strip()
     rating = request.form.get('rating', type=int)
     if not name or len(name) > 80 or not comment or len(comment) > 600 or rating not in range(1, 6):
-        flash('Enter your name, a review of up to 600 characters, and a rating from 1 to 5.', 'error')
+        flash('Enter your name, a review of up to 600 characters, and a rating from 1 to 5.', 'review-error')
         return redirect(url_for('home', review_form=1) + '#write-review', code=303)
     from storage import prepare_review_attachments
     try:
         attachments = prepare_review_attachments(request.files.getlist('attachments'))
     except ValueError as exc:
-        flash(str(exc), 'error')
+        flash(str(exc), 'review-error')
         return redirect(url_for('home', review_form=1) + '#write-review', code=303)
     review = TravellerReview(name=name, rating=rating, comment=comment, status='pending', is_visible=False)
     review.attachments = [ReviewAttachment(mimetype=kind, content=data) for kind, data in attachments]
     db.session.add(review)
     db.session.commit()
-    flash('Thank you. Your review has been sent to our team for approval.', 'success')
+    flash('Thank you. Your review has been sent to our team for approval.', 'review-success')
     return redirect(url_for('home') + '#reviews', code=303)
 
 
@@ -1928,7 +1928,7 @@ def not_found(e):
 @app.errorhandler(413)
 def too_large(e):
     if request.path == '/reviews':
-        flash('Choose up to three files totalling 12 MB or less.', 'error')
+        flash('Choose up to three files totalling 12 MB or less.', 'review-error')
         return redirect(url_for('home', review_form=1) + '#write-review', code=303)
     flash('That file is too large (16MB max).', 'error')
     return redirect('/workspace' if request.path.startswith(('/admin', '/workspace')) else url_for('home'))

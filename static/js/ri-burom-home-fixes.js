@@ -180,7 +180,10 @@
     const flip = host && host.querySelector('[data-rb-about-flip]');
     const page = flip && flip.querySelector('[data-rb-about-flip-page]');
     const image = page && page.querySelector('img');
+    const caption = flip && flip.querySelector('[data-cms-about-caption]');
+    const controls = flip && flip.querySelector('[data-rb-about-nav]');
     const counter = flip && flip.querySelector('[data-rb-about-counter]');
+    const compact = matchMedia('(max-width: 767px)');
     const prev = flip && flip.querySelector('[data-rb-about-prev]');
     const next = flip && flip.querySelector('[data-rb-about-next]');
     if (!section || !host || !fallback || !flip || !page || !image) return;
@@ -200,13 +203,6 @@
       const detail = payload.media_details?.home_about_gallery?.[index];
       image.alt = detail?.alt || 'RI BUROM about gallery image ' + (index + 1);
       if (detail) image.style.objectPosition = `${detail.focal_x}% ${detail.focal_y}%`;
-      let caption = flip.querySelector('[data-cms-about-caption]');
-      if (!caption) {
-        caption = document.createElement('p');
-        caption.dataset.cmsAboutCaption = '1';
-        caption.className = 'cms-about-caption';
-        flip.appendChild(caption);
-      }
       caption.textContent = detail ? [detail.caption, detail.credit].filter(Boolean).join(' · ') : '';
       caption.hidden = !caption.textContent;
       if (counter) counter.textContent = (index + 1) + ' / ' + images.length;
@@ -214,7 +210,7 @@
     const move = (direction) => {
       if (flipping || images.length < 2) return;
       const target = (index + direction + images.length) % images.length;
-      if (reducedMotion.matches) {
+      if (reducedMotion.matches || compact.matches) {
         index = target;
         sync();
         return;
@@ -237,13 +233,9 @@
     fallback.hidden = true;
     flip.hidden = false;
     clearHomeAboutSectionBackground(section);
-    if (images.length < 2) {
-      if (prev) prev.hidden = true;
-      if (next) next.hidden = true;
-    } else {
-      if (prev) prev.addEventListener('click', () => move(-1));
-      if (next) next.addEventListener('click', () => move(1));
-    }
+    controls.hidden = images.length < 2;
+    prev.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
   }
 
   function hydrateHomeMedia() {

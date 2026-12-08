@@ -8,13 +8,21 @@
 </article>
 {% endmacro %}
 <section id="reviews" class="journey-journal" aria-labelledby="journey-title" style="order:{{ home_order_index.contact }}">
-  <header class="journey-banner"><div><p>Traveller reviews</p><h2 id="journey-title">Memories from Meghalaya</h2></div><a href="#write-review">Write a review <span aria-hidden="true">↗</span></a></header>
+  <header class="journey-heading">
+    <h2 id="journey-title">Review</h2>
+    <button type="button" class="rb-button" data-open-review aria-haspopup="dialog" aria-controls="write-review">Share your experience</button>
+  </header>
+  {% for message in get_flashed_messages(category_filter=['review-success']) %}<p class="journey-feedback" role="status">{{ message }}</p>{% endfor %}
   {% if reviews %}
     <div class="journey-grid">{% for review in reviews[:6] %}{{ card(review) }}{% endfor %}</div>
     {% if reviews|length > 6 %}<details class="journey-more"><summary>More traveller reviews</summary><div class="journey-grid">{% for review in reviews[6:] %}{{ card(review) }}{% endfor %}</div></details>{% endif %}
-  {% else %}<p class="journey-empty">Where did your journey take you? Share a memory from your trip.</p>{% endif %}
-  <details id="write-review" class="journey-compose" {% if request.args.get('review_form') %}open{% endif %}>
-    <summary>Share your experience</summary>
+  {% else %}<p class="journey-empty">No reviews yet.</p>{% endif %}
+  <dialog id="write-review" class="journey-compose" aria-labelledby="review-dialog-title" {% if request.args.get('review_form') %}data-open-on-load{% endif %}>
+    <header class="journey-dialog-heading">
+      <h2 id="review-dialog-title">Share your experience</h2>
+      <button type="button" class="journey-dialog-close" data-close-review aria-label="Close review form">×</button>
+    </header>
+    {% for message in get_flashed_messages(category_filter=['review-error']) %}<p class="journey-feedback journey-feedback-error" role="alert" tabindex="-1">{{ message }}</p>{% endfor %}
     <form action="{{ url_for('publish_review') }}" method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Your public name<input name="name" maxlength="80" required autocomplete="name"></label>
@@ -24,5 +32,5 @@
       <p class="journey-wide">Positive and critical reviews are welcome. Share your own experience. Our team checks submissions for spam, incentives, abuse and private information. Share only media you have permission to publish and leave out private contact details.</p>
       <button type="submit">Submit for review</button>
     </form>
-  </details>
+  </dialog>
 </section>

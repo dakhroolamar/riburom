@@ -123,7 +123,7 @@ class CmsPagesTests(unittest.TestCase):
             settings.public_config_json = json.dumps(config)
             self.db.session.commit()
             html = self.client.get('/').get_data(as_text=True)
-            self.assertIn('data-gallery-interval="6000"', html)
+            self.assertIn('data-gallery-interval="1000"', html)
             self.assertIn('--gallery-ratio:16/9', html)
             self.assertIn('data-rb-river-gallery data-cms-gallery data-gallery-autoplay', html)
         finally:
