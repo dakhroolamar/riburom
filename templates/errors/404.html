@@ -1,15 +1,18 @@
 <!DOCTYPE html>
+{% from '_page_heading.html' import page_heading %}
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/ri-burom-compiled.css') }}">
-    <title>Page Not Found - Ri Burom</title>
-
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page not found | RI BUROM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ri-burom-compiled.css') }}">
+    {% include '_public_theme.html' %}
 </head>
-<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center text-center px-4">
-    <h1 class="text-6xl font-bold text-green-800 mb-4">404</h1>
-    <p class="text-xl text-gray-700 mb-8">This trail doesn't exist â€” let's get you back on the path.</p>
-    <a href="/" class="bg-amber-800 hover:bg-amber-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition">Back to Homepage</a>
+<body class="rb-public-site rb-studio-public">
+{% include '_nav.html' %}
+<main class="rb-page rb-confirmation">
+    {{ page_heading('Page not found', 'This page may have moved or the link may be out of date.') }}
+    <a class="rb-text-link" href="{{ url_for('home') }}">Back to homepage</a>
+</main>
+{% include '_footer.html' %}
 </body>
 </html>

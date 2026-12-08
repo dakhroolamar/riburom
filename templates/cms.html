@@ -6,17 +6,10 @@
 </style>{% endblock %}
 {% block content %}<div class="cr-legacy">
 
-<div class="info"><strong>Website CMS:</strong> this workspace controls public-facing wording and section appearance. Technical URLs, authentication and server configuration remain code-controlled.</div>
-
-<section class="panel marketplace-link">
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
-    <div><h2>Marketplace Appearance</h2><p class="muted">Use one shared editor for marketplace colours, typography weight/style and enquiry-form contrast. The same settings are available from Marketplace Control Room.</p></div>
-    {% if current_user.has_permission('manage_media') or current_user.role=='owner' %}<a class="btn btn-green" href="{{ url_for('workspace_cms_marketplace_appearance') }}">Open Marketplace Appearance</a>{% endif %}
-  </div>
-</section>
+<div class="info">Edit shared labels, headings and descriptions used on the public website.</div>
 
 <section class="panel">
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 id="public-text">Public Text</h2><p class="muted">Every meaningful public-facing phrase is editable here, including section headings, labels and buttons.</p></div><span class="pill">Content</span></div>
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 id="public-text">Website text</h2><p class="muted">Use consistent wording for the same action across the site.</p></div><span class="pill">Content</span></div>
   {% if current_user.has_permission('manage_about') or current_user.role=='owner' %}
   <form action="{{ url_for('workspace_cms_save_content') }}" method="POST" class="grid grid-2">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -34,40 +27,14 @@
     <div class="style-card" style="grid-column:1/-1"><h3>Experiences page & detail page</h3><div class="grid grid-2">{% for key,label in [('tours_page_title','Browser title'),('tours_page_eyebrow','Eyebrow'),('tours_page_heading','Page heading'),('tours_page_intro','Intro'),('tours_empty','Empty message'),('tours_view_button','View button'),('tours_price_prefix','Price prefix'),('tour_detail_category_fallback','Category fallback'),('tour_detail_overview','Overview heading'),('tour_detail_itinerary','Itinerary heading'),('tour_detail_included','Included heading'),('tour_detail_excluded','Excluded heading'),('tour_detail_starting','Starting-from label'),('tour_detail_best_season','Best-season label'),('tour_detail_whatsapp','WhatsApp button'),('tour_detail_enquiry','Enquiry button'),('tour_detail_pdf','PDF button')] %}<div class="field"><label>{{ label }}</label><input name="{{ key }}" value="{{ public.content[key] }}"></div>{% endfor %}</div></div>
     <div class="style-card" style="grid-column:1/-1"><h3>Contact, forms and public actions</h3><div class="grid grid-2">{% for key,label in [('travel_enquiry_title','Travel enquiry heading'),('travel_enquiry_intro','Travel enquiry introduction'),('form_name','Name label'),('form_email','Email label'),('form_phone','Phone label'),('form_travellers','Travellers label'),('form_dates','Dates label'),('form_tour','Experience label'),('form_message','Message label'),('form_submit','Submit button'),('form_dates_placeholder','Dates placeholder'),('form_tour_placeholder','Experience placeholder'),('whatsapp_text','WhatsApp button'),('whatsapp_message','WhatsApp message')] %}<div class="field"><label>{{ label }}</label>{% if key in ['travel_enquiry_intro','form_message','whatsapp_message'] %}<textarea name="{{ key }}">{{ public.content[key] }}</textarea>{% else %}<input name="{{ key }}" value="{{ public.content[key] }}">{% endif %}</div>{% endfor %}</div></div>
     <div class="style-card" style="grid-column:1/-1"><h3>Footer & mobile labels</h3><div class="grid grid-2">{% for key,label in [('footer_explore','Footer Explore'),('footer_contact','Footer Contact'),('footer_qr','Footer QR label'),('footer_instagram_button','Instagram button'),('mobile_tours','Mobile Tours'),('mobile_about','Mobile About'),('mobile_contact','Mobile Contact'),('mobile_menu','Mobile Menu'),('about_page_title','About browser title'),('about_page_eyebrow','About eyebrow'),('about_page_intro','About intro'),('about_team_empty','Team empty message'),('about_logo_pdf','Logo PDF button'),('about_logo_created','Logo credit label')] %}<div class="field"><label>{{ label }}</label><input name="{{ key }}" value="{{ public.content[key] }}"></div>{% endfor %}</div></div>
-    <div><button class="btn btn-blue">Save Public Text</button></div>
+    <div class="style-card" style="grid-column:1/-1"><h3>Stories and marketplace</h3><div class="grid grid-2">
+      {% for key, label in [('stories_heading', 'Stories heading'), ('stories_intro', 'Stories introduction'), ('story_read', 'Read story link'), ('marketplace_heading', 'Marketplace heading'), ('marketplace_intro', 'Marketplace introduction')] %}
+      <label class="field">{{ label }}<input name="{{ key }}" value="{{ public.content[key] }}"></label>
+      {% endfor %}
+    </div></div>
+    <div><button class="btn btn-blue">Save website text</button></div>
   </form>
   {% else %}<p class="muted">You can view the CMS area, but your account is not permitted to change public text.</p>{% endif %}
 </section>
-
-<section class="panel">
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 id="global-typography">Global Typography</h2><p class="muted">Set the overall font families and base scale. Section-specific colours, weight and italic settings remain below.</p></div><span class="pill">Global</span></div>
-  {% if current_user.has_permission('manage_media') or current_user.role=='owner' %}
-  <form action="{{ url_for('workspace_cms_save_typography') }}" method="POST" class="grid grid-2">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="field"><label>Body font</label><select name="body_font">{% for key,label in font_options.items() %}<option value="{{ key }}" {% if settings.body_font==key %}selected{% endif %}>{{ label[0] }}</option>{% endfor %}</select></div>
-    <div class="field"><label>Heading font</label><select name="heading_font">{% for key,label in font_options.items() %}<option value="{{ key }}" {% if settings.heading_font==key %}selected{% endif %}>{{ label[0] }}</option>{% endfor %}</select></div>
-    <div class="field"><label>Base font size (px)</label><input type="number" name="base_font_size" min="14" max="20" value="{{ settings.base_font_size }}"></div>
-    <div class="field"><label>Heading scale (%)</label><input type="number" name="heading_scale" min="80" max="130" value="{{ settings.heading_scale }}"></div>
-    <div class="field"><label>Default body colour</label><input type="color" name="body_text_color" value="{{ settings.body_text_color }}"></div>
-    <div class="field"><label>Default heading colour</label><input type="color" name="heading_text_color" value="{{ settings.heading_text_color }}"></div>
-    <div class="field"><label>Default link colour</label><input type="color" name="link_text_color" value="{{ settings.link_text_color }}"></div>
-    <div><button class="btn btn-blue">Save Global Typography</button></div>
-  </form>
-  {% else %}<p class="muted">Your account can view the CMS, but it does not have appearance/media permission.</p>{% endif %}
-</section>
-
-<section class="panel">
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Section Appearance</h2><p class="muted">Each section can have its own background, text colours, font weight, italic treatment and overlay.</p></div><span class="pill">Appearance</span></div>
-  {% if current_user.has_permission('manage_media') or current_user.role=='owner' %}
-  <form action="{{ url_for('workspace_cms_save_sections') }}" method="POST">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="public_config_token" value="{{ public_config_token }}">
-    <div class="grid">{% for key,label in section_labels.items() %}{% set s=section_styles[key] %}<div class="style-card"><h3>{{ label }}</h3><div class="grid grid-3"><div class="field"><label>Background</label><input type="color" name="{{ key }}__background_color" value="{{ s.background_color }}"></div><div class="field"><label>Heading colour</label><input type="color" name="{{ key }}__heading_color" value="{{ s.heading_color }}"></div><div class="field"><label>Body colour</label><input type="color" name="{{ key }}__body_color" value="{{ s.body_color }}"></div><div class="field"><label>Eyebrow colour</label><input type="color" name="{{ key }}__eyebrow_color" value="{{ s.eyebrow_color }}"></div><div class="field"><label>Heading weight</label><select name="{{ key }}__heading_weight">{% for w in [400,500,600,700,800,900] %}<option value="{{ w }}" {% if s.heading_weight==w %}selected{% endif %}>{{ w }}</option>{% endfor %}</select></div><div class="field"><label>Body weight</label><select name="{{ key }}__body_weight">{% for w in [400,500,600,700] %}<option value="{{ w }}" {% if s.body_weight==w %}selected{% endif %}>{{ w }}</option>{% endfor %}</select></div><div class="field"><label><input type="checkbox" name="{{ key }}__heading_italic" {% if s.heading_italic %}checked{% endif %}> Heading italic</label></div><div class="field"><label><input type="checkbox" name="{{ key }}__body_italic" {% if s.body_italic %}checked{% endif %}> Body italic</label></div><div class="field"><label>Overlay</label><input type="color" name="{{ key }}__overlay_color" value="{{ s.overlay_color }}"></div><div class="field"><label>Overlay opacity</label><input type="number" name="{{ key }}__overlay_opacity" min="0" max="90" value="{{ s.overlay_opacity }}"></div></div><div class="preview" style="margin-top:10px;background:{{ s.background_color }}"><strong style="color:{{ s.heading_color }};font-weight:{{ s.heading_weight }};font-style:{% if s.heading_italic %}italic{% else %}normal{% endif %}">{{ label }}</strong><span style="color:{{ s.body_color }};font-weight:{{ s.body_weight }};font-style:{% if s.body_italic %}italic{% else %}normal{% endif %}">Preview text treatment</span></div></div>{% endfor %}</div>
-    <div style="margin-top:16px"><button class="btn btn-green">Save Section Appearance</button></div>
-  </form>
-  {% else %}<p class="muted">Your account can view the CMS, but it does not have appearance/media permission.</p>{% endif %}
-</section>
-
-
 
 </div>{% endblock %}

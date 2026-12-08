@@ -137,21 +137,11 @@ async function captureRealPhotoEvidence(page) {
   await page.locator('#picker-results .media-card').first().waitFor();
   await page.screenshot({path:OUT+'/cms-media-picker.png',fullPage:true});
   await page.locator('#picker-close').click();
-  await page.locator('[data-panel="appearance"]').click();
-  await page.locator('#gallery-design:not([hidden])').waitFor();
-  await page.locator('#gallery-interval').selectOption('7000');
-  await page.locator('#gallery-design button').click();
-  await page.getByText('Gallery design saved.',{exact:true}).waitFor();
-  await page.locator('#gallery-interval').selectOption('6000');
-  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/gallery-design/home_gallery')&&r.request().method()==='POST'), page.locator('#gallery-design button').click()]);
-
+  assert.equal(await page.locator('[data-panel="appearance"]').count(), 0);
+  assert.equal(await page.locator('input[type="color"]').count(), 0);
   await page.locator('[data-section="home_about_gallery"]').click();
-  await page.locator('[data-panel="appearance"]').click();
-  await page.locator('#design-fields input').first().waitFor();
-  await page.locator('#design-fields input').first().fill('#ffffff');
-  await page.locator('#section-design button').click();
-  await page.getByText('Section design saved.',{exact:true}).waitFor();
-  await page.screenshot({path:OUT+'/cms-design-desktop.png',fullPage:true});
+  await page.locator('[data-panel="content"]').click();
+  await page.locator('#content-fields textarea').first().waitFor();
   await page.goto(BASE+'/workspace/library');
   await page.locator('#library-results .media-card').first().waitFor();
   await noOverflow(page); await page.screenshot({path:OUT+'/cms-library-desktop.png',fullPage:true});

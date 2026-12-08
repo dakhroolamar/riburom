@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 
@@ -30,23 +31,47 @@ class MarketplaceAppearanceTests(unittest.TestCase):
         except FileNotFoundError:
             pass
 
-    def test_appearance_routes_are_registered(self):
-        endpoints = {rule.endpoint for rule in self.app.url_map.iter_rules()}
-        self.assertIn('workspace_cms_marketplace_appearance', endpoints)
-        self.assertIn('workspace_cms_save_marketplace_appearance', endpoints)
-        self.assertIn('workspace_marketplace_appearance', endpoints)
-        self.assertIn('workspace_marketplace_save_appearance', endpoints)
+    def test_marketplace_design_routes_are_retired(self):
+        from models import User
 
-    def test_cms_appearance_requires_authentication(self):
-        response = self.client.get('/workspace/cms/marketplace-appearance')
-        self.assertEqual(response.status_code, 302)
+        owner = User(username='marketplace-design-owner', full_name='Owner',
+                     password_hash='disabled', role='owner')
+        self.db.session.add(owner)
+        self.db.session.commit()
+        with self.client.session_transaction() as session:
+            session['user_id'] = owner.id
+            session['session_version'] = owner.session_version
+        for path in ('/workspace/cms/marketplace-appearance', '/workspace/marketplace/appearance'):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)
+                self.assertEqual(self.client.post(path + '/save', data={'heading_color': '#eeccaa'}).status_code, 404)
 
-    def test_public_marketplace_theme_tokens_are_rendered(self):
-        response = self.client.get('/marketplace')
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b'--rb-marketplace-heading', response.data)
-        self.assertIn(b'--rb-marketplace-input-border', response.data)
-        self.assertIn(b'marketplaceInquiryModal', response.data)
+    def test_legacy_font_and_color_overrides_are_ignored_on_public_pages(self):
+        from app import get_site_settings
+
+        settings = get_site_settings()
+        settings.body_font = 'poppins'
+        settings.heading_font = 'montserrat'
+        settings.heading_text_color = '#eeccaa'
+        settings.public_config_json = json.dumps({'content': {
+            'hero_title': 'A custom headline', 'form_name': 'Your Name',
+        }, 'theme': {
+            'primary_color': '#eeccaa',
+            'sections': {'about_header': {'background_color': '#eeccaa'}},
+            'marketplace': {'heading_color': '#eeccaa'},
+        }})
+        self.db.session.commit()
+        for path in ('/', '/all_tours', '/about', '/stories', '/marketplace'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b'ri-burom-editorial.css', response.data)
+                self.assertNotIn(b'#eeccaa', response.data)
+                self.assertNotIn(b'fonts.googleapis.com', response.data)
+        home = self.client.get('/').data
+        self.assertIn(b'A custom headline', home)
+        self.assertIn(b'>Name</label>', home)
+        self.assertNotIn(b'>Your Name</label>', home)
 
 
 if __name__ == '__main__':

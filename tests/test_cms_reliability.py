@@ -126,17 +126,17 @@ class CmsReliabilityTests(unittest.TestCase):
         self.db.session.expire_all()
         self.assertEqual(json.loads(self.settings.public_config_json)['content']['hero_title'], 'First editor')
 
-    def test_appearance_save_does_not_invalidate_an_unrelated_text_draft(self):
+    def test_retired_design_save_cannot_change_configuration_or_block_a_draft(self):
         from config_concurrency import public_config_token
         from app import get_public_config
         revision = self.draft('Rebased draft title')
         response = self.client.post('/workspace/media-api/design/hero', json={
             'token': public_config_token(self.settings), 'values': {'background_color': '#123456'}})
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 404)
         self.assertEqual(self.client.post(f'/workspace/control/website/revisions/{revision.id}/publish').status_code, 302)
         cfg = get_public_config(self.settings)
         self.assertEqual(cfg['content']['hero_title'], 'Rebased draft title')
-        self.assertEqual(cfg['theme']['sections']['hero']['background_color'], '#123456')
+        self.assertNotEqual(cfg['theme'].get('sections', {}).get('hero', {}).get('background_color'), '#123456')
         editor = self.client.get('/workspace/control/website').data
         self.assertIn(b'Rebased draft title', editor)
         from control_room_models import WebsiteRevision

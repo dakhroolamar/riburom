@@ -95,7 +95,7 @@ fs.mkdirSync(OUT,{recursive:true});
   assert.equal(await page.locator('#staff-new input[value=manage_tours]').isChecked(),true);
   await page.keyboard.press('Escape');
   await page.goto(BASE+'/workspace/control/website');await screen('Website Manager');
-  await page.getByText('Live changes: saving images or appearance updates the public website immediately.',{exact:true}).waitFor();
+  await page.getByText('Saved photos appear on the public website immediately.',{exact:true}).waitFor();
   await shot('tourism-publishing-desktop');
   await page.goto(BASE+'/workspace/control/enquiries?status=ALL');
   const checkbox=page.locator('input[name=keys]').first();const key=await checkbox.getAttribute('value');await checkbox.check();

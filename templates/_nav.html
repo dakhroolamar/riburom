@@ -11,12 +11,16 @@
 </div>
 
 <nav class="rb-site-nav" aria-label="Primary navigation">
-    <div class="rb-nav-bar rb-nav-grid rb-logo-{{ site_settings.header_logo_position or 'left' }}">
-        <a href="/" aria-label="Ri Burom Tours & Travels" class="rb-brand" style="gap: {{ site_settings.header_logo_gap }}px;">
-            {% if site_settings.header_mark or site_settings.header_wordmark %}
-                <img class="rb-studio-brand-mark" src="{{ (site_settings.header_mark or site_settings.header_wordmark)|imgsrc }}" alt="" width="48" height="48">
+    <div class="rb-nav-bar rb-nav-grid">
+        <a href="/" aria-label="Ri Burom Tours & Travels" class="rb-brand">
+            {% if site_settings.header_mark %}
+                <img class="rb-studio-brand-mark" src="{{ site_settings.header_mark|imgsrc }}" alt="" width="48" height="48">
             {% endif %}
-            <span class="rb-studio-wordmark">RI BUROM</span>
+            {% if site_settings.header_wordmark %}
+                <img class="rb-studio-wordmark-image" src="{{ site_settings.header_wordmark|imgsrc }}" alt="" decoding="async">
+            {% else %}
+                <span class="rb-studio-wordmark">RI BUROM</span>
+            {% endif %}
         </a>
 
         <div class="rb-nav-links">
@@ -37,13 +41,14 @@
     </div>
 
     <div id="mobile-menu" class="rb-mobile-menu" aria-hidden="true" inert>
-        <a href="/">{{ public.content.nav_home }}</a>
-        <a href="/all_tours">{{ public.content.mobile_tours }}</a>
-        <a href="/marketplace">Marketplace</a>
-        <a href="/stories" class="rb-nav-link">Stories</a>
-            <a href="/about">{{ public.content.mobile_about }}</a>
+        {% for url, label in [
+            ('/', public.content.nav_home), ('/all_tours', public.content.mobile_tours),
+            ('/marketplace', 'Marketplace'), ('/stories', 'Stories'), ('/about', public.content.mobile_about)
+        ] %}
+        <a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
         {% if public.home.visibility.contact %}
-        <a href="/#contact" class="rb-nav-contact">{{ public.content.mobile_contact }}</a>
+        <a href="/#contact">{{ public.content.mobile_contact }}</a>
         {% endif %}
     </div>
 </nav>

@@ -73,7 +73,7 @@ jobs:
         run: >-
           python -m py_compile
           app.py application_modules.py config_concurrency.py media_lifecycle.py scripts/debug_migration.py
-          models.py marketplace_models.py storage.py cms_routes.py cms_typography.py cms_backgrounds.py
+          models.py marketplace_models.py storage.py cms_routes.py cms_backgrounds.py
           cms_pages.py cms_media_models.py notifications.py seo.py wsgi.py migrations/env.py
           migrations/versions/8d1f2c4a9b01_add_marketplace_foundation.py
           migrations/versions/3f7a9c2d1e64_add_package_items.py
@@ -154,12 +154,10 @@ jobs:
               '/workspace/library',
               '/workspace/media-api/assets',
               '/workspace/media-api/collections/<key>',
-              '/workspace/media-api/hero-placement',
               '/api/public-section-backgrounds',
               '/workspace/cms/save-content',
-              '/workspace/cms/save-sections',
               '/workspace/cms/save-home-structure',
-              '/workspace/cms/save-typography',
+              '/workspace/cms/labels',
               '/workspace/administration',
               '/workspace/developer',
               '/robots.txt',
@@ -170,6 +168,19 @@ jobs:
           missing = required - rules
           if missing:
               raise SystemExit(f'Missing required routes: {sorted(missing)}')
+          retired = {
+              '/workspace/media-api/design/<section>',
+              '/workspace/media-api/gallery-design/<key>',
+              '/workspace/media-api/hero-placement',
+              '/workspace/cms/save-sections',
+              '/workspace/cms/save-typography',
+              '/workspace/cms/marketplace-appearance/save',
+              '/workspace/marketplace/appearance/save',
+              '/update_typography',
+              '/update_header_layout',
+          }
+          if retired & rules:
+              raise SystemExit(f'Retired design routes still registered: {sorted(retired & rules)}')
           if wsgi.app.view_functions.get('send_message', lambda: None).__name__ != 'send_message':
               raise SystemExit('Public enquiry view wrapper is not preserving send_message naming')
           print('WSGI IMPORT OK')

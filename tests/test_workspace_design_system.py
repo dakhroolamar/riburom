@@ -9,7 +9,6 @@ WORKSPACE_TEMPLATES = (
     'cms_structure.html',
     'cms_backgrounds.html',
     'marketplace.html',
-    'marketplace_appearance.html',
     'marketplace_inquiries.html',
     'marketplace_inquiry_detail.html',
     'customer_analytics.html',

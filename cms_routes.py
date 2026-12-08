@@ -1,6 +1,5 @@
 """Separated RI BUROM workspace routes and CMS controls."""
 
-from copy import deepcopy
 from functools import wraps
 import json
 
@@ -11,7 +10,6 @@ from app import (
     PERMISSION_KEYS,
     PERMISSION_LABELS,
     ROLE_LABELS,
-    _safe_hex,
     add_audit,
     app,
     get_current_user,
@@ -41,7 +39,8 @@ CONTENT_FIELDS = [
     'home_tours_eyebrow', 'home_tours_title', 'home_tours_all', 'home_tour_button', 'home_tours_empty',
     'home_why_eyebrow', 'home_why_title', 'home_why_text',
     'why1_title', 'why1_text', 'why2_title', 'why2_text', 'why3_title', 'why3_text', 'why4_title', 'why4_text',
-    'blog_eyebrow', 'travel_enquiry_title', 'travel_enquiry_intro',
+    'blog_eyebrow', 'stories_heading', 'stories_intro', 'story_read', 'marketplace_heading', 'marketplace_intro',
+    'travel_enquiry_title', 'travel_enquiry_intro',
     'form_name', 'form_email', 'form_phone', 'form_travellers', 'form_dates', 'form_tour', 'form_message',
     'form_submit', 'form_dates_placeholder', 'form_tour_placeholder', 'whatsapp_text', 'whatsapp_message',
     'tours_page_title', 'tours_page_eyebrow', 'tours_page_heading', 'tours_page_intro', 'tours_empty',
@@ -60,39 +59,10 @@ MAX_TEXT_LENGTHS = {
     'home_why_text': 5000, 'travel_enquiry_intro': 5000, 'whatsapp_message': 2000,
 }
 
-SECTION_STYLE_DEFAULTS = {
-    'hero': {'background_color':'#14532d','heading_color':'#ffffff','body_color':'#f3f4f6','eyebrow_color':'#fde68a','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':55},
-    'home_about': {'background_color':'#ffffff','heading_color':'#78350f','body_color':'#374151','eyebrow_color':'#166534','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'home_tours': {'background_color':'#ffffff','heading_color':'#166534','body_color':'#4b5563','eyebrow_color':'#166534','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'home_why': {'background_color':'#14532d','heading_color':'#ffffff','body_color':'#dcfce7','eyebrow_color':'#fcd34d','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'home_blog': {'background_color':'#ffffff','heading_color':'#166534','body_color':'#4b5563','eyebrow_color':'#78350f','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'home_contact': {'background_color':'#e5e7eb','heading_color':'#166534','body_color':'#4b5563','eyebrow_color':'#166534','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'about_header': {'background_color':'#14532d','heading_color':'#ffffff','body_color':'#dcfce7','eyebrow_color':'#fcd34d','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'about_belief': {'background_color':'#ffffff','heading_color':'#78350f','body_color':'#374151','eyebrow_color':'#92400e','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'about_pillars': {'background_color':'#ffffff','heading_color':'#14532d','body_color':'#4b5563','eyebrow_color':'#166534','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'about_extra1': {'background_color':'#ffffff','heading_color':'#166534','body_color':'#374151','eyebrow_color':'#166534','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'about_extra2': {'background_color':'#14532d','heading_color':'#ffffff','body_color':'#dcfce7','eyebrow_color':'#fcd34d','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'about_team': {'background_color':'#ffffff','heading_color':'#166534','body_color':'#4b5563','eyebrow_color':'#1d4ed8','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'about_logo': {'background_color':'#ffffff','heading_color':'#78350f','body_color':'#374151','eyebrow_color':'#6b21a8','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'about_blog': {'background_color':'#ffffff','heading_color':'#78350f','body_color':'#374151','eyebrow_color':'#1d4ed8','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-    'footer': {'background_color':'#78350f','heading_color':'#ffffff','body_color':'#fef3c7','eyebrow_color':'#fef3c7','heading_weight':800,'body_weight':400,'heading_italic':False,'body_italic':False,'overlay_color':'#000000','overlay_opacity':0},
-}
-
 SECTION_LABELS = {
     'hero':'Home — Hero','home_about':'Home — About','home_tours':'Home — Experiences','home_why':'Home — Why RI BUROM','home_blog':'Home — Blog','home_contact':'Home — Contact',
     'about_header':'About — Header','about_belief':'About — Belief / Mission','about_pillars':'About — Nature / Culture / Community','about_extra1':'About — Extra Section 1','about_extra2':'About — Extra Section 2','about_team':'About — Team','about_logo':'About — Logo Meaning','about_blog':'About — Blog','footer':'Footer',
 }
-
-
-def _with_defaults(cfg):
-    cfg.setdefault('theme', {})
-    cfg['theme'].setdefault('sections', {})
-    for key, defaults in SECTION_STYLE_DEFAULTS.items():
-        cfg['theme']['sections'][key] = {**deepcopy(defaults), **(cfg['theme']['sections'].get(key) or {})}
-    cfg.setdefault('content', {})
-    cfg['content'].setdefault('about_page_heading', '')
-    cfg['content'].setdefault('footer_instagram_button', 'Follow us on Instagram')
-    return cfg
 
 
 def _access_required(*permissions):
@@ -277,13 +247,12 @@ def register_workspace(flask_app):
         return redirect(url_for('control_room', section='website'))
 
     @flask_app.route('/workspace/cms/advanced')
-    @cms_access_required
-    def workspace_cms_advanced():
-        settings = get_site_settings(); public = _with_defaults(get_public_config(settings))
+    @flask_app.route('/workspace/cms/labels')
+    @cms_content_required
+    def workspace_cms_labels():
+        settings = get_site_settings(); public = get_public_config(settings)
         context = _get_context('cms'); context.update({
             'public': public,
-            'section_styles': public['theme']['sections'],
-            'section_labels': SECTION_LABELS,
             'public_config_token': public_config_token(settings),
         })
         return render_template('cms.html', **context)
@@ -291,14 +260,14 @@ def register_workspace(flask_app):
     @flask_app.route('/workspace/cms/media')
     @cms_media_required
     def workspace_cms_media():
-        settings = get_site_settings(); public = _with_defaults(get_public_config(settings))
+        settings = get_site_settings(); public = get_public_config(settings)
         context = _get_context('cms_media'); context.update({'public': public})
         return render_template('cms_media.html', **context)
 
     @flask_app.route('/workspace/cms/structure')
     @cms_structure_required
     def workspace_cms_structure():
-        settings = get_site_settings(); public = _with_defaults(get_public_config(settings))
+        settings = get_site_settings(); public = get_public_config(settings)
         context = _get_context('cms_structure'); context.update({
             'public': public,
             'section_labels': SECTION_LABELS,
@@ -324,7 +293,7 @@ def register_workspace(flask_app):
     @flask_app.route('/workspace/developer')
     @owner_required
     def workspace_developer():
-        context = _get_context('developer'); context['public'] = _with_defaults(get_public_config(get_site_settings()))
+        context = _get_context('developer'); context['public'] = get_public_config(get_site_settings())
         return render_template('workspace.html', **context)
 
     @flask_app.route('/workspace/cms/save-content', methods=['POST'])
@@ -334,7 +303,7 @@ def register_workspace(flask_app):
         if not public_config_token_matches(settings, request.form.get('public_config_token')):
             flash('The public configuration changed after this page was opened. Reload the CMS and apply your change again.', 'error')
             return redirect(url_for('workspace_cms'))
-        cfg = _with_defaults(get_public_config(settings))
+        cfg = get_public_config(settings)
         for field in CONTENT_FIELDS:
             if field in request.form:
                 value = (request.form.get(field) or '').strip()
@@ -347,30 +316,6 @@ def register_workspace(flask_app):
         db.session.commit()
         flash('Public website text saved.', 'success'); return redirect(url_for('workspace_cms'))
 
-    @flask_app.route('/workspace/cms/save-sections', methods=['POST'])
-    @cms_media_required
-    def workspace_cms_save_sections():
-        settings = get_site_settings()
-        if not public_config_token_matches(settings, request.form.get('public_config_token')):
-            flash('The public configuration changed after this page was opened. Reload the CMS and apply your change again.', 'error')
-            return redirect(url_for('workspace_cms'))
-        cfg = _with_defaults(get_public_config(settings)); sections = cfg['theme']['sections']
-        for key in SECTION_STYLE_DEFAULTS:
-            current = sections[key]
-            for field in ('background_color','heading_color','body_color','eyebrow_color','overlay_color'):
-                value = request.form.get(f'{key}__{field}')
-                if value: current[field] = _safe_hex(value, current[field])
-            for field in ('heading_weight','body_weight','overlay_opacity'):
-                try: number = int(request.form.get(f'{key}__{field}'))
-                except (TypeError, ValueError): number = current[field]
-                number = max(0,min(90,number)) if field == 'overlay_opacity' else max(300,min(900,number))
-                current[field] = number
-            current['heading_italic'] = bool(request.form.get(f'{key}__heading_italic')); current['body_italic'] = bool(request.form.get(f'{key}__body_italic'))
-        settings.public_config_json = json.dumps(cfg, ensure_ascii=False); add_audit('updated','cms_section_styles',1,'Section-specific colours, weight and italic settings')
-        notify_indexnow_public_site(stage_only=True)
-        db.session.commit()
-        flash('Section appearance settings saved.', 'success'); return redirect(url_for('workspace_cms'))
-
     @flask_app.route('/workspace/cms/save-home-structure', methods=['POST'])
     @cms_structure_required
     def workspace_cms_save_home_structure():
@@ -378,7 +323,7 @@ def register_workspace(flask_app):
         if not public_config_token_matches(settings, request.form.get('public_config_token')):
             flash('The public configuration changed after this page was opened. Reload the structure editor and apply your change again.', 'error')
             return redirect(url_for('workspace_cms_structure'))
-        cfg = _with_defaults(get_public_config(settings)); valid = ['hero','about','tours','why','blog','contact']
+        cfg = get_public_config(settings); valid = ['hero','about','tours','why','blog','contact']
         try: order = json.loads(request.form.get('home_section_order') or '[]')
         except (TypeError, ValueError, json.JSONDecodeError): order = []
         order = [key for key in order if key in valid] + [key for key in valid if key not in order]

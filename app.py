@@ -41,6 +41,7 @@ from storage import (
 from marketplace_models import Provider, ProviderTypeAssignment, Service
 import cms_media_models
 from cms_pages import public_tour_cards
+from package_operations import format_tour_price
 import control_room_models
 from indexnow import notify_indexnow_paths, notify_indexnow_cms_change, notify_indexnow_public_site
 
@@ -169,11 +170,11 @@ PUBLIC_SITE_DEFAULTS = {
         'hero_eyebrow': 'Nature • Culture • Adventure • Community',
         'hero_title': 'Meghalaya, beyond the ordinary.',
         'hero_subtitle': 'Meghalaya-rooted journeys that bring travellers closer to the landscapes, stories, traditions, and people that make the state what it is.',
-        'hero_primary_button': 'Explore Experiences', 'hero_secondary_button': 'Plan Your Journey',
+        'hero_primary_button': 'Explore experiences', 'hero_secondary_button': 'Plan your journey',
         'home_about_eyebrow': 'About RI BUROM', 'home_about_title': 'Travel with a connection to place.',
         'home_about_text': 'We create thoughtfully designed experiences across Meghalaya that connect travellers with nature, culture, local communities, and the everyday stories behind the destination.',
-        'home_tours_eyebrow': 'Explore', 'home_tours_title': 'Signature Experiences', 'home_tours_all': 'View all experiences →',
-        'home_tour_button': 'View Experience', 'home_tours_empty': 'New adventure experiences are being curated right now. Check back soon!',
+        'home_tours_eyebrow': 'Explore', 'home_tours_title': 'Signature experiences', 'home_tours_all': 'View all experiences',
+        'home_tour_button': 'View experience', 'home_tours_empty': 'New experiences are coming soon.',
         'home_why_eyebrow': 'Why RI BUROM?', 'home_why_title': 'More than a package. A way to experience Meghalaya.',
         'home_why_text': 'Our approach is rooted in the place itself—its landscapes, living traditions, communities, and hospitality.',
         'why1_title': 'Experience Meghalaya', 'why1_text': 'Go beyond checklists and explore the character of the destination.',
@@ -182,34 +183,60 @@ PUBLIC_SITE_DEFAULTS = {
         'why4_title': 'Responsible Travel', 'why4_text': 'Support local livelihoods while treating landscapes and communities with care.',
         'blog_eyebrow': 'Stories from the Journey',
         'story_category': 'Folklore & Legends',
-        'travel_enquiry_title': 'Travel Enquiry Details',
-        'travel_enquiry_intro': 'To help us prepare the best travel package and quotation for you, kindly provide the following details:',
-        'form_name': 'Your Name', 'form_email': 'Email Address', 'form_phone': 'WhatsApp / Phone', 'form_travellers': 'Number of Travellers',
-        'form_dates': 'Preferred Travel Dates', 'form_tour': 'Tour / Experience', 'form_message': 'Message', 'form_submit': 'Send Enquiry',
-        'form_dates_placeholder': 'e.g. 12–15 October 2026', 'form_tour_placeholder': 'What are you interested in?',
+        'stories_heading': 'Stories from Meghalaya',
+        'stories_intro': 'Read about the people, places and traditions that shape Meghalaya.',
+        'story_read': 'Read story',
+        'marketplace_heading': 'Marketplace',
+        'marketplace_intro': 'Find what you need in Meghalaya',
+        'travel_enquiry_title': 'Travel enquiry details',
+        'travel_enquiry_intro': 'Tell us a little about your trip so we can suggest an itinerary and prepare a quote.',
+        'form_name': 'Name', 'form_email': 'Email', 'form_phone': 'Contact number', 'form_travellers': 'Number of travellers',
+        'form_dates': 'Travel dates', 'form_tour': 'Places to visit', 'form_message': 'Special requirements', 'form_submit': 'Send enquiry',
+        'form_dates_placeholder': 'e.g. 12–15 October', 'form_tour_placeholder': 'What are you interested in?',
         'whatsapp_text': 'Chat on WhatsApp', 'whatsapp_message': 'Hello RI BUROM, I would like to plan a trip to Meghalaya.',
-        'tours_page_title': 'All Experiences - Ri Burom Tours & Travels', 'tours_page_eyebrow': 'Explore', 'tours_page_heading': 'All Experiences',
-        'tours_page_intro': 'Discover our published experiences across Meghalaya.', 'tours_empty': 'New experiences are being curated right now. Check back soon!',
-        'tours_view_button': 'View Experience', 'tours_price_prefix': 'From',
+        'tours_page_title': 'All Experiences - Ri Burom Tours & Travels', 'tours_page_eyebrow': 'Explore', 'tours_page_heading': 'All experiences',
+        'tours_page_intro': 'Explore guided trips across Meghalaya.', 'tours_empty': 'New experiences are coming soon.',
+        'tours_view_button': 'View experience', 'tours_price_prefix': 'From',
         'about_page_title': 'About Us - Ri Burom Tours & Travels', 'about_page_eyebrow': 'Our Story',
         'about_page_intro': 'A Meghalaya-rooted travel initiative built around connection, culture, community and meaningful experiences.',
-        'about_team_empty': 'Our team profiles will appear here as they are added through the Control Room.',
-        'about_logo_pdf': 'Read the complete logo concept PDF', 'about_logo_created': 'Logo created by',
-        'tour_detail_overview': 'Overview', 'tour_detail_itinerary': 'Itinerary', 'tour_detail_included': "What's Included",
-        'tour_detail_excluded': "What's Not Included", 'tour_detail_starting': 'Starting from', 'tour_detail_best_season': 'Best Season',
-        'tour_detail_whatsapp': 'Plan This Experience on WhatsApp', 'tour_detail_enquiry': 'Send an Enquiry', 'tour_detail_pdf': 'View Detailed PDF',
-        'tour_detail_category_fallback': 'Meghalaya Experience',
+        'about_team_empty': 'Team profiles are coming soon.',
+        'about_logo_pdf': 'Read the logo story (PDF)', 'about_logo_created': 'Logo created by',
+        'tour_detail_overview': 'Overview', 'tour_detail_itinerary': 'Itinerary', 'tour_detail_included': "What's included",
+        'tour_detail_excluded': "What's not included", 'tour_detail_starting': 'From', 'tour_detail_best_season': 'Best season',
+        'tour_detail_whatsapp': 'Chat on WhatsApp', 'tour_detail_enquiry': 'Enquire about this trip', 'tour_detail_pdf': 'Download itinerary (PDF)',
+        'tour_detail_category_fallback': 'Meghalaya experience',
         'footer_explore': 'Explore', 'footer_contact': 'Contact', 'footer_qr': 'Scan to follow us on Instagram',
     },
     'theme': {
-        'primary_color': '#166534', 'secondary_color': '#92400e', 'accent_color': '#d97706', 'link_color': '#166534',
-        'header_bg_color': '#ffffff', 'footer_bg_color': '#78350f', 'button_radius': 10, 'section_spacing': 64,
-        'hero_overlay_opacity': 55, 'whatsapp_visible': True,
+        'whatsapp_visible': True,
     },
     'home': {
         'order': ['hero', 'about', 'tours', 'why', 'blog', 'contact'],
         'visibility': {'hero': True, 'about': True, 'tours': True, 'why': True, 'blog': True, 'contact': True},
     },
+}
+
+
+LEGACY_PUBLIC_LABELS = {
+    'hero_primary_button': 'Explore Experiences',
+    'hero_secondary_button': 'Plan Your Journey',
+    'home_tours_title': 'Signature Experiences',
+    'home_tours_all': 'View all experiences →',
+    'home_tour_button': 'View Experience',
+    'tours_page_heading': 'All Experiences',
+    'tours_view_button': 'View Experience',
+    'travel_enquiry_title': 'Travel Enquiry Details',
+    'form_name': 'Your Name',
+    'form_email': 'Email Address',
+    'form_phone': 'WhatsApp / Phone',
+    'form_travellers': 'Number of Travellers',
+    'form_dates': 'Preferred Travel Dates',
+    'form_submit': 'Send Enquiry',
+    'about_team_empty': 'Our team profiles will appear here as they are added through the Control Room.',
+    'tour_detail_included': "What's Included",
+    'tour_detail_excluded': "What's Not Included",
+    'tour_detail_best_season': 'Best Season',
+    'tour_detail_enquiry': 'Send an Enquiry',
 }
 
 
@@ -230,34 +257,12 @@ def get_public_config(settings=None):
         raw = json.loads(settings.public_config_json or '{}') if settings.public_config_json else {}
     except (TypeError, ValueError, json.JSONDecodeError):
         raw = {}
-    return _deep_merge(PUBLIC_SITE_DEFAULTS, raw)
-
-
-def _safe_hex(value, default):
-    value = (value or '').strip()
-    return value if re.fullmatch(r'#[0-9a-fA-F]{6}', value) else default
-
-
-FONT_OPTIONS = {
-    'inter': ('Inter', 'Inter, Arial, sans-serif'),
-    'poppins': ('Poppins', 'Poppins, Arial, sans-serif'),
-    'montserrat': ('Montserrat', 'Montserrat, Arial, sans-serif'),
-    'nunito': ('Nunito', 'Nunito, Arial, sans-serif'),
-    'lora': ('Lora', 'Lora, Georgia, serif'),
-    'merriweather': ('Merriweather', 'Merriweather, Georgia, serif'),
-    'georgia': ('Georgia', 'Georgia, serif'),
-    'arial': ('Arial', 'Arial, Helvetica, sans-serif'),
-    'times': ('Times New Roman', 'Times New Roman, Times, serif'),
-}
-
-FONT_GOOGLE_FAMILIES = {
-    'inter': 'Inter:wght@400;500;600;700;800',
-    'poppins': 'Poppins:wght@400;500;600;700;800',
-    'montserrat': 'Montserrat:wght@400;500;600;700;800',
-    'nunito': 'Nunito:wght@400;600;700;800',
-    'lora': 'Lora:wght@400;500;600;700',
-    'merriweather': 'Merriweather:wght@400;700;900',
-}
+    public = _deep_merge(PUBLIC_SITE_DEFAULTS, raw)
+    content = public['content']
+    for name, previous in LEGACY_PUBLIC_LABELS.items():
+        if content.get(name) == previous:
+            content[name] = PUBLIC_SITE_DEFAULTS['content'][name]
+    return public
 
 
 # ------------------------------------------------------------
@@ -356,8 +361,6 @@ def whatsapp_url(message: str) -> str:
 @app.context_processor
 def inject_helpers():
     settings = get_site_settings()
-    body_key = settings.body_font if settings.body_font in FONT_OPTIONS else 'inter'
-    heading_key = settings.heading_font if settings.heading_font in FONT_OPTIONS else 'poppins'
     public = get_public_config(settings)
     # Precompute a {section_key: css_order_number} map server-side so the
     # template can set `order:` directly with zero client-side JS involved.
@@ -372,12 +375,9 @@ def inject_helpers():
         'current_user': get_current_user(),
         'role_labels': ROLE_LABELS,
         'site_settings': settings,
-        'font_options': FONT_OPTIONS,
-        'body_font_css': FONT_OPTIONS[body_key][1],
-        'heading_font_css': FONT_OPTIONS[heading_key][1],
-        'google_font_families': [FONT_GOOGLE_FAMILIES[k] for k in (body_key, heading_key) if k in FONT_GOOGLE_FAMILIES],
         'public': public,
         'home_order_index': home_order_index,
+        'format_tour_price': format_tour_price,
         'featured_story_key': hashlib.sha256(json.dumps([
             settings.blog_title, settings.blog_image, settings.blog_excerpt, settings.blog_url
         ]).encode('utf-8')).hexdigest(),
@@ -1461,81 +1461,6 @@ def update_branding():
     return redirect('/workspace/cms/media')
 
 
-@app.route('/update_logo_sizes', methods=['POST'])
-@permission_required('manage_media')
-def update_logo_sizes():
-    settings = get_site_settings()
-    settings.header_wordmark_width = clamp_int(request.form.get('header_wordmark_width'), settings.header_wordmark_width, 50, 260)
-    settings.header_mark_width = clamp_int(request.form.get('header_mark_width'), settings.header_mark_width, 24, 160)
-    settings.header_logo_gap = clamp_int(request.form.get('header_logo_gap'), settings.header_logo_gap, 0, 32)
-    settings.hero_logo_width = clamp_int(request.form.get('hero_logo_width'), settings.hero_logo_width, 120, 520)
-    add_audit('updated', 'branding_sizes', 1, 'logo display sizes')
-    notify_indexnow_public_site(stage_only=True)
-    db.session.commit()
-    flash('Logo sizes updated.', 'success')
-    return redirect('/workspace/cms/media')
-
-
-@app.route('/reset_logo_sizes', methods=['POST'])
-@permission_required('manage_media')
-def reset_logo_sizes():
-    settings = get_site_settings()
-    settings.header_wordmark_width = 125
-    settings.header_mark_width = 48
-    settings.header_logo_gap = 8
-    settings.hero_logo_width = 300
-    settings.header_logo_position = 'left'
-    add_audit('reset', 'branding_sizes', 1, 'logo display sizes and header position')
-    notify_indexnow_public_site(stage_only=True)
-    db.session.commit()
-    flash('Logo sizes reset to the default values.', 'success')
-    return redirect('/workspace/cms/media')
-
-
-@app.route('/update_header_layout', methods=['POST'])
-@permission_required('manage_media')
-def update_header_layout():
-    position = (request.form.get('header_logo_position') or 'left').strip().lower()
-    if position not in {'left', 'center', 'right'}:
-        position = 'left'
-    settings = get_site_settings()
-    settings.header_logo_position = position
-    settings.header_logo_gap = clamp_int(request.form.get('header_logo_gap'), settings.header_logo_gap, 0, 32)
-    settings.header_wordmark_width = clamp_int(request.form.get('header_wordmark_width'), settings.header_wordmark_width, 50, 320)
-    settings.header_mark_width = clamp_int(request.form.get('header_mark_width'), settings.header_mark_width, 24, 180)
-    settings.hero_logo_width = clamp_int(request.form.get('hero_logo_width'), settings.hero_logo_width, 120, 560)
-    add_audit('updated', 'header_layout', 1, f'position={position}')
-    notify_indexnow_public_site(stage_only=True)
-    db.session.commit()
-    flash('Header and logo layout saved.', 'success')
-    return redirect('/workspace/cms/media')
-
-
-@app.route('/update_typography', methods=['POST'])
-@permission_required('manage_media')
-def update_typography():
-    settings = get_site_settings()
-    body_font = (request.form.get('body_font') or 'inter').strip().lower()
-    heading_font = (request.form.get('heading_font') or 'poppins').strip().lower()
-    if body_font not in FONT_OPTIONS:
-        body_font = 'inter'
-    if heading_font not in FONT_OPTIONS:
-        heading_font = 'poppins'
-    settings.body_font = body_font
-    settings.heading_font = heading_font
-    settings.base_font_size = clamp_int(request.form.get('base_font_size'), 16, 14, 20)
-    settings.heading_scale = clamp_int(request.form.get('heading_scale'), 100, 80, 130)
-    for field in ('body_text_color', 'heading_text_color', 'link_text_color'):
-        value = (request.form.get(field) or '').strip()
-        if re.fullmatch(r'#[0-9a-fA-F]{6}', value):
-            setattr(settings, field, value)
-    add_audit('updated', 'typography', 1, f'body_font={body_font}; heading_font={heading_font}')
-    notify_indexnow_public_site(stage_only=True)
-    db.session.commit()
-    flash('Typography settings saved.', 'success')
-    return redirect('/workspace/cms')
-
-
 @app.route('/admin/update_public_site', methods=['POST'])
 @owner_required
 def update_public_site():
@@ -1561,21 +1486,14 @@ def update_public_site():
         'tour_detail_enquiry','tour_detail_pdf','footer_explore','footer_contact','footer_qr',
     ]
     for field in content_fields:
+        if field not in request.form:
+            continue
         value = (request.form.get(field) or '').strip()
         if len(value) > 20000:
             flash(f'{field.replace("_", " ").title()} is too long.', 'error')
             return redirect('/workspace/cms')
         content[field] = value
 
-    theme['primary_color'] = _safe_hex(request.form.get('primary_color'), theme['primary_color'])
-    theme['secondary_color'] = _safe_hex(request.form.get('secondary_color'), theme['secondary_color'])
-    theme['accent_color'] = _safe_hex(request.form.get('accent_color'), theme['accent_color'])
-    theme['link_color'] = _safe_hex(request.form.get('link_color'), theme['link_color'])
-    theme['header_bg_color'] = _safe_hex(request.form.get('header_bg_color'), theme['header_bg_color'])
-    theme['footer_bg_color'] = _safe_hex(request.form.get('footer_bg_color'), theme['footer_bg_color'])
-    theme['button_radius'] = clamp_int(request.form.get('button_radius'), theme.get('button_radius', 10), 0, 32)
-    theme['section_spacing'] = clamp_int(request.form.get('section_spacing'), theme.get('section_spacing', 64), 32, 128)
-    theme['hero_overlay_opacity'] = clamp_int(request.form.get('hero_overlay_opacity'), theme.get('hero_overlay_opacity', 55), 0, 90)
     theme['whatsapp_visible'] = bool(request.form.get('whatsapp_visible'))
 
     valid_home = ['hero','about','tours','why','blog','contact']
@@ -1595,7 +1513,7 @@ def update_public_site():
     home['visibility'] = {item: bool(visibility.get(item, True)) for item in valid_home}
 
     settings.public_config_json = json.dumps(cfg, ensure_ascii=False)
-    add_audit('updated', 'public_site', 1, 'global public content, theme, and homepage structure')
+    add_audit('updated', 'public_site', 1, 'global public content and homepage structure')
     notify_indexnow_public_site(stage_only=True)
     db.session.commit()
     flash('Public website settings saved.', 'success')

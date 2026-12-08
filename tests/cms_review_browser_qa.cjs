@@ -49,17 +49,14 @@ fs.mkdirSync(OUT, {recursive:true});
       for (const role of ['media', 'content']) {
         await page.goto(BASE + '/__qa/session/' + role);
         await page.goto(BASE + '/workspace/pages');
-        if (role === 'media') {
-          await page.locator('[data-panel="appearance"]').click();
-          await page.locator('#section-design input[type="color"]').first().waitFor();
-          assert.ok(await page.locator('#section-design').isVisible());
-        } else {
-          assert.equal(await page.locator('#section-design').count(), 0);
-        }
-        await page.screenshot({path:path.join(OUT, `${role}-appearance-${width}.png`), fullPage:false});
+        assert.equal(await page.locator('[data-panel="appearance"]').count(), 0);
+        assert.equal(await page.locator('input[type="color"]').count(), 0);
+        const panel = role === 'media' ? 'media' : 'content';
+        await page.locator('[data-panel="' + panel + '"]').waitFor();
+        await page.screenshot({path:path.join(OUT, `${role}-content-tools-${width}.png`), fullPage:false});
       }
       assert.deepEqual(errors, [], 'No JavaScript runtime errors');
-      results.push({width, delayedSave:'passed', liveFilmUsedFilter:'passed', roleAppearance:'passed', runtimeErrors:errors});
+      results.push({width, delayedSave:'passed', liveFilmUsedFilter:'passed', roleTools:'passed', runtimeErrors:errors});
       await context.close();
     }
     fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 2));

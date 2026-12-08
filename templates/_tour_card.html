@@ -18,7 +18,8 @@
     {% if package.location %}<p class="rb-trip-place">{{ package.location }}</p>{% endif %}
     {% if package.description %}<p class="rb-trip-description">{{ package.description }}</p>{% endif %}
     <div class="rb-trip-footer">
-        {% if package.price %}<p>{{ public.content.tours_price_prefix }} {{ package.price }}</p>{% endif %}
+        {% set price, has_amount = format_tour_price(package.price) %}
+        {% if price %}<p>{% if has_amount %}{{ public.content.tours_price_prefix }} {% endif %}{{ price }}</p>{% endif %}
         <a class="rb-text-link" href="{{ detail_url }}" aria-label="{{ label }}: {{ package.title }}">{{ label }}</a>
     </div>
 </article>

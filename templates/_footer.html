@@ -1,4 +1,4 @@
-<footer class="rb-footer rb-textile-edge text-white">
+<footer id="footer" class="rb-footer rb-textile-edge text-white">
     {% set partners = cms_collection_media('footer_partners') if cms_collection_media is defined else [] %}
     {% if partners %}<div class="cms-partner-strip" aria-label="Partners and certifications">{% for partner in partners %}<figure>
         {% if partner.url %}<a href="{{ partner.url }}" {% if partner.new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{% endif %}
@@ -22,7 +22,8 @@
                 <li><a href="/all_tours">{{ public.content.mobile_tours }}</a></li>
                 <li><a href="/marketplace">Marketplace</a></li>
                 <li><a href="/about">{{ public.content.nav_about }}</a></li>
-                <li><a href="/#contact">{{ public.content.mobile_contact }}</a></li>
+                <li><a href="{{ url_for('stories_index') }}">Stories</a></li>
+                {% if public.home.visibility.contact %}<li><a href="/#contact">{{ public.content.mobile_contact }}</a></li>{% endif %}
             </ul>
         </div>
 

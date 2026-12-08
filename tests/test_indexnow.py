@@ -147,7 +147,7 @@ class IndexNowTests(unittest.TestCase):
         self.assertIn("notify_indexnow_cms_change('about', stage_only=True)", app_source)
         self.assertIn("notify_indexnow_cms_change('home', stage_only=True)", app_source)
         self.assertIn("notify_indexnow_cms_change(section, stage_only=True)", pages_source)
-        self.assertIn("notify_indexnow_cms_change(key, stage_only=True)", pages_source)
+        self.assertIn("notify_indexnow_paths(paths, stage_only=True)", pages_source)
         self.assertIn("notify_indexnow_cms_change(section_key, stage_only=True)", backgrounds_source)
         self.assertIn("notify_indexnow_cms_change(gallery_key, stage_only=True)", backgrounds_source)
         self.assertIn("notify_indexnow_public_site(stage_only=True)", routes_source)

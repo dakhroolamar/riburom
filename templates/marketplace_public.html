@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% from '_page_heading.html' import page_heading %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -24,31 +25,21 @@
 {% include '_nav.html' %}
 {% include '_flash.html' %}
 
-<section data-reveal class="rb-discovery-layout max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-    <div class="rb-hero-readable rb-discovery-head"><div class="rb-hero-copy">
-        <p class="text-green-800 font-bold uppercase tracking-[0.18em] text-sm mb-3">Marketplace</p>
-        <h1 class="rb-hero-title">Find what you need in Meghalaya</h1>
-        <p class="text-gray-600 max-w-3xl mx-auto leading-relaxed">Discover local providers and services, then choose the way you want to browse.</p>
-    </div></div>
+<main class="rb-page">
+    {{ page_heading(public.content.marketplace_heading, public.content.marketplace_intro, centered=true) }}
 
-    <div {% if not providers %}hidden{% endif %}>
-    <div class="max-w-4xl mx-auto bg-white border border-gray-200 rounded-2xl shadow-sm p-4 sm:p-5 mb-8">
-        <label for="marketplace-search" class="block text-xs font-bold uppercase tracking-[0.14em] text-green-900 mb-2">Search</label>
-        <div class="relative">
-            <svg aria-hidden="true" class="marketplace-search-icon absolute left-4 top-1/2 -translate-y-1/2 text-green-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-            <input id="marketplace-search" type="search" autocomplete="off" placeholder="Search providers, services, categories, descriptions..." class="w-full bg-white border-2 border-gray-200 rounded-xl pl-12 pr-24 py-4 text-base sm:text-lg outline-none focus:ring-4 focus:ring-green-700/10 focus:border-green-700">
-            <button id="marketplace-search-clear" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-3 py-2 text-sm font-bold text-gray-600 hover:bg-gray-100">Clear</button>
+    <div class="rb-marketplace-filters"{% if not providers %} hidden{% endif %}>
+        <div class="rb-marketplace-search">
+            <label for="marketplace-search" class="rb-section-kicker block">Search</label>
+            <div class="relative">
+                <svg aria-hidden="true" class="marketplace-search-icon absolute left-4 top-1/2 -translate-y-1/2 text-green-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                <input id="marketplace-search" type="search" autocomplete="off" placeholder="Provider or service" class="w-full bg-white pl-12">
+                <button id="marketplace-search-clear" type="button" class="hidden absolute right-1 top-1/2 -translate-y-1/2 px-2 py-2 text-sm font-bold">Clear</button>
+            </div>
         </div>
-        <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm">
-            <p id="marketplace-result-count" aria-live="polite" class="font-semibold text-green-900"></p>
-            <p class="text-gray-500">Results update as you type.</p>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
         <div>
-            <label for="marketplace-category" class="block text-xs font-bold uppercase tracking-[0.14em] text-green-900 mb-2">Category</label>
-            <select id="marketplace-category" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-3 text-base focus:ring-2 focus:ring-green-700 focus:border-green-700">
+            <label for="marketplace-category" class="rb-section-kicker block">Category</label>
+            <select id="marketplace-category" class="w-full bg-white px-3">
                 <option value="">All categories</option>
                 {% set category_names = [] %}
                 {% for provider in providers %}
@@ -61,44 +52,48 @@
                 {% for category_name in category_names|sort %}<option value="{{ category_name|lower|e }}">{{ category_name }}</option>{% endfor %}
             </select>
         </div>
-
         <div>
-            <span class="block text-xs font-bold uppercase tracking-[0.14em] text-green-900 mb-2">Browse by</span>
-            <div class="grid grid-cols-2 gap-2 bg-gray-100 rounded-xl p-1">
-                <button id="marketplace-view-providers" type="button" class="rb-button py-3 rounded-lg font-bold text-white" aria-pressed="true">Providers</button>
-                <button id="marketplace-view-services" type="button" class="py-3 rounded-lg font-bold text-gray-700" aria-pressed="false">Services</button>
+            <span class="rb-section-kicker block">Browse by</span>
+            <div class="rb-marketplace-modes">
+                <button id="marketplace-view-providers" type="button" class="rb-button font-bold" aria-pressed="true">Providers</button>
+                <button id="marketplace-view-services" type="button" class="font-bold" aria-pressed="false">Services</button>
             </div>
         </div>
     </div>
+    <p id="marketplace-result-count" aria-live="polite" class="rb-marketplace-row-label rb-marketplace-count"{% if not providers %} hidden{% endif %}></p>
 
-    </div>
     <div id="marketplace-provider-view">
         <div class="flex items-end justify-between gap-4 mb-5" {% if not providers %}hidden{% endif %}>
-            <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-green-800 mb-1">Local providers</p><h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Choose a provider</h2></div>
-            <span class="text-sm text-gray-500">Select a provider to see its full profile and images.</span>
+            <h2 class="rb-section-title">Local providers</h2>
         </div>
         <div id="marketplace-provider-list" class="space-y-3">
             {% for provider in providers %}
             <article data-provider-row data-search="{{ (provider.name ~ ' ' ~ (provider.description or ''))|lower|e }}" data-categories="{% for service in provider.public_services if service.service_category %}{{ service.service_category.name|lower|e }}{% if not loop.last %}|{% endif %}{% endfor %}">
                 <div class="marketplace-list-row">
                     <div class="marketplace-list-main">
-                        <div class="flex flex-wrap gap-2 mb-2">{% for assignment in provider.provider_type_assignments %}<span class="text-xs font-bold uppercase tracking-wide text-green-800">{{ assignment.provider_type.name }}</span>{% endfor %}</div>
+                        {% if provider.provider_type_assignments %}
+                        <ul class="rb-provider-types" aria-label="Provider types">
+                            {% for assignment in provider.provider_type_assignments %}
+                            <li>{{ assignment.provider_type.name }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
                         <h3 class="text-xl font-bold text-gray-900">{{ provider.name }}</h3>
-                        {% if provider.description %}<p class="text-gray-600 mt-1">{{ provider.description }}</p>{% endif %}
-                        <p class="text-sm text-gray-500 mt-2">{{ provider.public_services|length }} public service{% if provider.public_services|length != 1 %}s{% endif %}</p>
+                        {% if provider.description %}<p class="rb-provider-summary">{{ provider.description }}</p>{% endif %}
+                        <p class="text-sm text-gray-500 mt-2">{{ provider.public_services|length }} service{% if provider.public_services|length != 1 %}s{% endif %}</p>
                     </div>
                     <div class="marketplace-list-actions">
                         <a href="{{ url_for('marketplace_public_provider', slug=provider.slug) }}" class="rb-button inline-flex items-center justify-center px-5 py-3 rounded-lg text-white font-bold">View provider</a>
                     </div>
                 </div>
             </article>
-            {% else %}<div class="rb-empty"><span class="rb-paper-label">Local connections</span><h2 class="rb-title mt-6">Your journey starts with a conversation.</h2><p>No public providers are currently available.</p><p>Tell us what you have in mind and we can help you plan your visit.</p><a href="/#contact" class="rb-button inline-flex text-white px-6 py-3 mt-6">{{ public.content.nav_contact }}</a></div>{% endfor %}
+            {% else %}<div class="rb-empty"><h2 class="rb-section-title">No providers listed yet</h2>{% if public.home.visibility.contact %}<p>Get in touch for help planning your visit.</p><a href="/#contact" class="rb-text-link">{{ public.content.nav_contact }}</a>{% endif %}</div>{% endfor %}
         </div>
     </div>
 
     <div id="marketplace-service-view" class="hidden">
         <div class="flex items-end justify-between gap-4 mb-5">
-            <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-green-800 mb-1">Services</p><h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Browse individual services</h2></div>
+            <h2 class="rb-section-title">Local services</h2>
             <span class="text-sm text-gray-500">Select a service to view its gallery and request it.</span>
         </div>
         <div id="marketplace-service-list" class="space-y-3">
@@ -107,7 +102,7 @@
                 <article data-service-row data-search="{{ (service.name ~ ' ' ~ (service.description or '') ~ ' ' ~ provider.name ~ ' ' ~ (service.service_category.name if service.service_category else ''))|lower|e }}" data-category="{{ service.service_category.name|lower|e if service.service_category else '' }}">
                     <div class="marketplace-list-row">
                         <div class="marketplace-list-main">
-                            <div class="flex flex-wrap items-center gap-2 mb-2"><span class="text-xs font-bold uppercase tracking-wide text-green-800">{{ service.service_category.name if service.service_category else 'Service' }}</span><span class="text-xs text-gray-400">• {{ provider.name }}</span></div>
+                            <div class="flex flex-wrap items-center gap-2 mb-2"><span class="rb-marketplace-row-label">{{ service.service_category.name if service.service_category else 'Service' }}</span><span class="text-xs text-gray-400">• {{ provider.name }}</span></div>
                             <h3 class="text-xl font-bold text-gray-900">{{ service.name }}</h3>
                             {% if service.description %}<p class="text-gray-600 mt-1">{{ service.description }}</p>{% endif %}
                         </div>
@@ -123,16 +118,16 @@
 
     <div id="marketplace-no-results" class="hidden text-center py-12">
         <div class="max-w-md mx-auto bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
-            <h2 class="text-xl font-bold text-gray-900 mb-2">Nothing found</h2>
+            <h2 class="text-xl font-bold text-gray-900 mb-2">No matching results</h2>
             <p class="text-gray-600">Try a different keyword or category.</p>
         </div>
     </div>
-</section>
+</main>
 
 {% for provider in providers %}
     {% for service in provider.public_services %}
     <div id="service-detail-{{ service.id }}" class="hidden">
-        <div class="text-xs font-bold uppercase tracking-wide text-green-800 mb-2">{{ service.service_category.name if service.service_category else 'Service' }}</div>
+        <div class="rb-marketplace-row-label mb-2">{{ service.service_category.name if service.service_category else 'Service' }}</div>
         <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{{ service.name }}</h2>
         <p class="text-sm text-gray-500 mb-5">Provided by {{ provider.name }}</p>
         {% set gallery = service.images|list %}
@@ -144,7 +139,7 @@
         {% endif %}
         {% if service.description %}<p class="text-gray-600 leading-relaxed mb-5 whitespace-pre-line">{{ service.description }}</p>{% endif %}
         <div class="flex flex-col sm:flex-row gap-3">
-            <a href="{{ url_for('marketplace_public_provider', slug=provider.slug) }}" class="rb-button inline-flex items-center justify-center px-5 py-3 rounded-lg text-white font-bold">Open provider</a>
+            <a href="{{ url_for('marketplace_public_provider', slug=provider.slug) }}" class="rb-button inline-flex items-center justify-center px-5 py-3 rounded-lg text-white font-bold">View provider</a>
             <button type="button" data-service-enquiry class="px-5 py-3 rounded-lg border border-green-800 text-green-800 font-bold">Request this service</button>
         </div>
     </div>

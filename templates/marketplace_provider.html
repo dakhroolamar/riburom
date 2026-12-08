@@ -11,59 +11,108 @@
         .rb-service-row { display:grid; grid-template-columns:180px 1fr; gap:24px; padding:22px; background:#fff; border:1px solid #e5e7eb; border-radius:20px; transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease; }
         .rb-service-row:hover { transform:translateY(-3px); box-shadow:0 16px 35px rgba(15,23,42,.10); border-color:#d1d5db; }
         .rb-service-media { min-height:180px; border-radius:14px; background:#f1f5f9 center/cover no-repeat; }
-        .rb-enquiry-overlay { position:fixed; inset:0; z-index:1200; display:none; background:rgba(9,18,12,.78); padding:16px; overflow:auto; }
-        .rb-enquiry-overlay.is-open { display:flex; align-items:flex-start; justify-content:center; }
-        .rb-enquiry-modal { width:min(760px,100%); margin:30px auto; background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 30px 90px rgba(0,0,0,.30); }
-        .rb-enquiry-head { background:#14532d; color:#fff; padding:22px 24px; display:flex; justify-content:space-between; gap:16px; }
-        .rb-enquiry-head h2 { color:#fff; margin:0; font-size:clamp(1.5rem,4vw,2rem); }
-        .rb-enquiry-close { width:40px; height:40px; border-radius:999px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; font-size:24px; line-height:1; cursor:pointer; }
-        .rb-enquiry-body { padding:24px; }
-        .rb-field label { display:block; font-size:13px; font-weight:800; color:#334155; margin-bottom:7px; }
-        .rb-field input,.rb-field textarea { width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:12px; padding:12px 14px; background:#fff; color:#111827; font:inherit; }
-        .rb-field input:focus,.rb-field textarea:focus { outline:3px solid rgba(22,101,52,.12); border-color:#166534; }
+        .rb-enquiry-overlay {
+            --rb-dialog-gutter:clamp(12px,3vw,28px);
+            position:fixed; inset:0; z-index:1200; display:none;
+            padding:var(--rb-dialog-gutter); background:rgb(16 45 38 / .72);
+        }
+        .rb-enquiry-overlay.is-open { display:grid; place-items:center; }
+        .rb-enquiry-modal {
+            display:flex; flex-direction:column;
+            width:min(680px,100%); max-height:calc(100vh - 2 * var(--rb-dialog-gutter));
+            max-height:calc(100dvh - 2 * var(--rb-dialog-gutter));
+            overflow:hidden; background:#fff; border-radius:12px;
+            box-shadow:0 18px 48px rgb(9 28 22 / .28);
+        }
+        .rb-enquiry-head {
+            --rb-heading-color:#fff;
+            display:flex; justify-content:space-between; align-items:start;
+            flex:none; gap:16px; padding:clamp(16px,3vw,24px);
+            background:var(--rb-studio-forest); color:#fff;
+        }
+        .rb-enquiry-head h2 { margin:0; font-size:clamp(1.5rem,4vw,2rem); line-height:1.16; }
+        .rb-enquiry-head p { margin:5px 0 0; color:#dbe9df; font-size:.88rem; }
+        .rb-enquiry-close {
+            display:grid; place-items:center; flex:none; width:44px; height:44px;
+            border:1px solid #829d90; border-radius:6px; color:#fff;
+            background:transparent; font:400 1.4rem/1 var(--rb-body-font);
+        }
+        .rb-studio-public .rb-enquiry-close:focus-visible { outline-color:#fff; }
+        .rb-enquiry-body {
+            min-height:0; overflow:auto; overscroll-behavior:contain;
+            padding:clamp(16px,3vw,24px);
+        }
+        #providerInquiryForm { display:grid; gap:20px; }
+        .rb-provider-enquiry-group { min-width:0; margin:0; padding:0; border:0; }
+        .rb-provider-enquiry-group legend { margin:0 0 10px; padding:0; color:var(--rb-primary); font-weight:700; }
+        .rb-provider-enquiry-help { color:var(--rb-studio-muted); font-size:.83rem; line-height:1.5; margin:6px 0 0; }
+        .rb-provider-enquiry-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+        .rb-field { min-width:0; }
+        .rb-field label { display:block; margin-bottom:5px; }
+        .rb-field input:not([type=checkbox]), .rb-field textarea { display:block; padding:10px 12px; }
+        .rb-field textarea { resize:vertical; }
         .rb-multiselect { position:relative; }
-        .rb-multiselect-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; border:1px solid #cbd5e1; background:#fff; border-radius:12px; padding:13px 14px; color:#111827; font:inherit; cursor:pointer; }
-        .rb-multiselect-menu { position:absolute; left:0; right:0; top:calc(100% + 7px); z-index:20; display:none; max-height:300px; overflow:auto; background:#fff; border:1px solid #dbe2ea; border-radius:14px; box-shadow:0 20px 45px rgba(15,23,42,.16); padding:8px; }
+        .rb-multiselect-toggle {
+            display:flex; align-items:center; justify-content:space-between; gap:12px;
+            width:100%; min-height:46px; padding:10px 12px; text-align:left;
+            background:#fff; border:1px solid #aabbb1; border-radius:4px; color:var(--rb-studio-ink);
+        }
+        .rb-multiselect-menu {
+            display:none; position:absolute; inset-block-start:calc(100% + 4px); inset-inline:0;
+            z-index:1; max-height:220px; overflow:auto; background:#fff;
+            border:1px solid var(--rb-studio-line); border-radius:6px; padding:6px;
+            box-shadow:0 12px 28px rgb(16 45 38 / .14);
+        }
         .rb-multiselect.open .rb-multiselect-menu { display:block; }
-        .rb-service-option { display:flex; gap:10px; align-items:flex-start; padding:11px 12px; border-radius:10px; cursor:pointer; }
-        .rb-service-option:hover { background:#f8fafc; }
-        .rb-service-option input { margin-top:3px; }
-        .rb-selection-summary { margin-top:8px; color:#475569; font-size:12px; line-height:1.5; }
-        .rb-requirement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-        .rb-enquiry-actions { display:flex; gap:10px; justify-content:flex-end; padding-top:18px; border-top:1px solid #eef2f7; margin-top:22px; }
-        .rb-primary-button,.rb-secondary-button { border:0; border-radius:12px; padding:12px 18px; font-weight:800; cursor:pointer; }
-        .rb-primary-button { background:#166534; color:#fff; }
-        .rb-secondary-button { background:#eef2f7; color:#1f2937; }
-        @media (max-width:800px){ .rb-service-row{grid-template-columns:1fr;padding:16px}.rb-service-media{min-height:180px}.rb-enquiry-body{padding:18px}.rb-requirement-grid{grid-template-columns:1fr}.rb-enquiry-overlay{padding:8px}.rb-enquiry-modal{margin:12px auto;border-radius:18px} }
+        .rb-field .rb-service-option {
+            display:flex; align-items:start; gap:10px; min-height:44px;
+            margin:0; padding:9px; border-radius:4px; cursor:pointer;
+        }
+        .rb-service-option:hover { background:var(--rb-studio-mist); }
+        .rb-service-option input { flex:none; margin:4px 0 0; accent-color:var(--rb-primary); }
+        .rb-service-option small { display:block; color:var(--rb-studio-muted); font-size:.8rem; font-weight:400; }
+        .rb-enquiry-actions {
+            display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;
+            padding-top:14px; border-top:1px solid var(--rb-studio-line);
+        }
+        .rb-enquiry-actions button { min-height:44px; padding:9px 16px; border-radius:4px; font-weight:650; }
+        .rb-primary-button { background:var(--rb-primary); color:#fff; }
+        .rb-secondary-button { background:var(--rb-studio-mist); color:var(--rb-studio-ink); }
+        @media (max-width:800px) {
+            .rb-service-row { grid-template-columns:1fr; padding:16px; }
+        }
+        @media (max-width:560px) {
+            .rb-provider-enquiry-grid { grid-template-columns:minmax(0,1fr); }
+            .rb-enquiry-actions button { flex:1; }
+        }
     </style>
 </head>
 <body class="rb-public-site rb-studio-public rb-editorial rb-page-enter bg-gray-50 text-gray-800">
 {% include '_nav.html' %}
 {% include '_flash.html' %}
 
-<main>
-    <section class="rb-hero-readable rb-paper-edge">
-        <div class="rb-hero-copy">
-            <div class="mb-6"><a href="{{ url_for('marketplace_public_index') }}" class="rb-custom-link">← Back to marketplace</a></div>
-            <div class="rb-hero-eyebrow">Marketplace provider</div>
-            <div class="rb-hero-meta mt-6">
-                {% for assignment in provider.provider_type_assignments %}<span class="rb-paper-label">{{ assignment.provider_type.name }}</span>{% endfor %}
-            </div>
+<main class="rb-page">
+    <a href="{{ url_for('marketplace_public_index') }}" class="rb-text-link">Back to marketplace</a>
+    <header class="rb-page-heading rb-story-feature">
+        <div>
+            {% if provider.provider_type_assignments %}
+            <p class="rb-section-kicker">{{ provider.provider_type_assignments|map(attribute='provider_type.name')|join(' · ') }}</p>
+            {% endif %}
             <h1 class="rb-hero-title">{{ provider.name }}</h1>
-            {% if provider.description %}<p>{{ provider.description }}</p>{% endif %}
-            <div class="rb-hero-meta mt-6"><span>{{ services|length }} public service{% if services|length != 1 %}s{% endif %}</span></div>
-            <div class="rb-hero-actions"><a class="rb-button text-white" href="#provider-enquiry">Enquire with this provider <span aria-hidden="true">&nbsp;↓</span></a></div>
-            {% if provider.image_url %}<img class="rb-paper-photo rb-provider-portrait" src="{{ provider.image_url|imgsrc }}" alt="{{ provider.name }}" decoding="async">{% endif %}
+            {% if provider.description %}<p class="rb-page-lead">{{ provider.description }}</p>{% endif %}
+            <a class="rb-text-link mt-4" href="#provider-enquiry">Enquire with this provider</a>
         </div>
-    </section>
+        {% if provider.image_url %}
+        <img src="{{ provider.image_url|imgsrc }}" alt="{{ provider.name }}" decoding="async">
+        {% endif %}
+    </header>
 
-    <section class="max-w-7xl mx-auto px-5 sm:px-6 py-12 lg:py-16">
+    <section>
         <div class="rb-provider-layout">
             <div>
                 <div style="margin-bottom:28px">
-                    <p class="text-green-800 font-bold uppercase tracking-wider text-sm mb-2">Marketplace services</p>
-                    <h2 class="text-3xl sm:text-4xl font-bold text-gray-900">Choose what you need</h2>
-                    <p class="text-gray-600 mt-2 max-w-2xl">Browse what this provider offers. You can select one or several services in a single enquiry.</p>
+                    <h2 class="rb-section-title">Services</h2>
+                    <p class="rb-reading">You can include multiple services in one enquiry.</p>
                 </div>
                 <div class="space-y-5">
                     {% for service in services %}
@@ -71,30 +120,26 @@
                         <div class="rb-service-media" {% if service.image_url %}style="background-image:url('{{ service.image_url|imgsrc }}');"{% endif %}></div>
                         <div style="display:flex;flex-direction:column;justify-content:space-between">
                             <div>
-                                {% if service.service_category %}<div class="inline-flex rounded-full bg-green-50 text-green-800 px-3 py-1 text-xs font-bold uppercase tracking-wide mb-3">{{ service.service_category.name }}</div>{% endif %}
+                                {% if service.service_category %}<div class="rb-section-kicker">{{ service.service_category.name }}</div>{% endif %}
                                 <h3 class="text-2xl font-bold text-gray-900 mb-3">{{ service.name }}</h3>
                                 <p class="text-gray-600 leading-relaxed whitespace-pre-line">{{ service.description or 'Ask this provider about availability and what can be arranged for this service.' }}</p>
                             </div>
-                            <p class="mt-5 text-xs sm:text-sm text-gray-500">Select this service in the enquiry dropdown when you are ready.</p>
                         </div>
                     </article>
                     {% else %}
-                    <div class="bg-white rounded-2xl border border-dashed border-gray-300 p-8 text-center text-gray-500">No public services are currently available for this provider.</div>
+                    <div class="bg-white rounded-2xl border border-dashed border-gray-300 p-8 text-center text-gray-500">No services are listed yet. You can still send a general enquiry.</div>
                     {% endfor %}
                 </div>
             </div>
 
             <aside id="provider-enquiry">
                 <div class="xl:sticky xl:top-28 space-y-5">
-                    <div class="bg-green-900 text-white rounded-2xl p-6 sm:p-7 shadow-xl">
-                        <p class="text-xs uppercase tracking-[0.18em] font-bold text-green-200 mb-2">Marketplace enquiry</p>
-                        <h2 class="text-2xl font-bold mb-3" style="color:#fff">Interested in this provider?</h2>
-                        <p class="text-sm text-green-100 leading-relaxed mb-6">Choose one or several services, or leave the selection empty for a general provider enquiry.</p>
-                        <button type="button" id="openProviderInquiry" class="w-full inline-flex items-center justify-center gap-2 bg-white text-green-900 hover:bg-green-50 font-bold px-5 py-3.5 rounded-xl transition">Enquire with this provider →</button>
-                        <p class="text-xs text-green-100/70 mt-3">Independent marketplace enquiry</p>
+                    <div class="rb-page-panel">
+                        <h2 class="rb-section-title">Send an enquiry</h2>
+                        <p class="rb-reading mb-4">Select the services you’re interested in or send a general enquiry.</p>
+                        <button type="button" id="openProviderInquiry" class="rb-button w-full px-4 py-3 font-bold">Enquire with this provider</button>
                     </div>
-                    {% if provider.email or provider.phone %}<div class="rb-paper-sheet p-6">
-                        <p class="text-xs uppercase tracking-[0.18em] font-bold text-gray-500 mb-2">Provider</p>
+                    {% if provider.email or provider.phone %}<div class="rb-page-panel">
                         <h2 class="text-xl font-bold text-gray-900 mb-4">Contact details</h2>
                         {% if provider.email %}<a href="mailto:{{ provider.email }}" class="block py-3 border-b border-gray-100 hover:text-green-800"><span class="block text-xs text-gray-500">Email</span><span class="font-semibold break-words">{{ provider.email }}</span></a>{% endif %}
                         {% if provider.phone %}<a href="tel:{{ provider.phone }}" class="block py-3 hover:text-green-800"><span class="block text-xs text-gray-500">Phone / WhatsApp</span><span class="font-semibold">{{ provider.phone }}</span></a>{% endif %}
@@ -108,52 +153,75 @@
 <div id="providerInquiryOverlay" class="rb-enquiry-overlay" aria-hidden="true">
     <div class="rb-enquiry-modal" role="dialog" aria-modal="true" aria-labelledby="providerInquiryTitle" tabindex="-1">
         <div class="rb-enquiry-head">
-            <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.18em;font-weight:800;color:#bbf7d0;margin-bottom:3px">Marketplace enquiry</div><h2 id="providerInquiryTitle">Enquire with this provider</h2><div id="providerInquirySubtitle" style="color:#dcfce7;margin-top:4px">General provider enquiry</div></div>
+            <div>
+                <h2 id="providerInquiryTitle">Enquire with this provider</h2>
+                <p>{{ provider.name }}</p>
+            </div>
             <button type="button" class="rb-enquiry-close" id="closeProviderInquiry" aria-label="Close enquiry">&times;</button>
         </div>
         <div class="rb-enquiry-body">
-            <form method="post" action="{{ url_for('marketplace_inquiry_create') }}" id="providerInquiryForm">
+            <form method="post" action="{{ url_for('marketplace_inquiry_create') }}" id="providerInquiryForm" class="rb-public-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="provider_id" value="{{ provider.id }}">
 
-                <div class="rb-field" style="margin-bottom:20px">
-                    <span id="serviceMultiSelectPrompt" class="block text-sm font-bold text-slate-700 mb-2">What services are you interested in?</span>
+                <fieldset class="rb-provider-enquiry-group rb-field" {% if not services %}hidden{% endif %}>
+                    <legend id="serviceMultiSelectPrompt">Services <span class="rb-provider-enquiry-help">(optional)</span></legend>
                     <div class="rb-multiselect" id="serviceMultiSelect">
-                        <button type="button" class="rb-multiselect-toggle" id="serviceMultiSelectToggle" aria-labelledby="serviceMultiSelectPrompt serviceMultiSelectLabel" aria-controls="serviceMultiSelectMenu" aria-expanded="false"><span id="serviceMultiSelectLabel">General provider enquiry</span><span aria-hidden="true">▾</span></button>
+                        <button type="button" class="rb-multiselect-toggle" id="serviceMultiSelectToggle" aria-labelledby="serviceMultiSelectPrompt serviceMultiSelectLabel" aria-describedby="serviceSelectionSummary" aria-controls="serviceMultiSelectMenu" aria-expanded="false">
+                            <span id="serviceMultiSelectLabel">Select services</span><span aria-hidden="true">▾</span>
+                        </button>
                         <div class="rb-multiselect-menu" id="serviceMultiSelectMenu">
                             {% for service in services %}
                             <label class="rb-service-option">
                                 <input type="checkbox" name="service_ids" value="{{ service.id }}" data-service-name="{{ service.name|e }}" data-category-family="{{ service.service_category.slug|e if service.service_category else 'general' }}">
-                                <span><strong style="display:block;color:#111827">{{ service.name }}</strong>{% if service.service_category %}<span style="display:block;color:#64748b;font-size:12px;margin-top:2px">{{ service.service_category.name }}</span>{% endif %}</span>
+                                <span>{{ service.name }}{% if service.service_category %}<small>{{ service.service_category.name }}</small>{% endif %}</span>
                             </label>
-                            {% else %}<div style="padding:12px;color:#64748b;font-size:13px">No published services. You can still send a general provider enquiry.</div>{% endfor %}
+                            {% endfor %}
                         </div>
                     </div>
-                    <div class="rb-selection-summary" id="serviceSelectionSummary">Choose one or several services. Leave all unchecked for a general enquiry.</div>
+                    <p class="rb-provider-enquiry-help" id="serviceSelectionSummary">Leave this blank to send a general enquiry.</p>
+                </fieldset>
+
+                <fieldset class="rb-provider-enquiry-group">
+                    <legend>Contact details</legend>
+                    <div class="rb-provider-enquiry-grid">
+                        <div class="rb-field">
+                            <label for="providerInquiryName">{{ public.content.form_name }} *</label>
+                            <input id="providerInquiryName" name="name" required maxlength="200" autocomplete="name">
+                        </div>
+                        <div class="rb-field">
+                            <label for="providerInquiryEmail">{{ public.content.form_email }} *</label>
+                            <input id="providerInquiryEmail" type="email" name="email" required maxlength="254" autocomplete="email">
+                        </div>
+                        <div class="rb-field">
+                            <label for="providerInquiryPhone">{{ public.content.form_phone }}</label>
+                            <input id="providerInquiryPhone" type="tel" name="phone" maxlength="40" autocomplete="tel">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="rb-provider-enquiry-group">
+                    <legend>Trip details <span class="rb-provider-enquiry-help">(optional)</span></legend>
+                    <div class="rb-provider-enquiry-grid">
+                        <div class="rb-field" data-family-field="travel"><label for="provider-travel-date">Travel / service date</label><input id="provider-travel-date" name="travel_date" maxlength="120" placeholder="e.g. 12 October"></div>
+                        <div class="rb-field" data-family-field="return"><label for="provider-return-date">Return date</label><input id="provider-return-date" name="return_date" maxlength="120" placeholder="e.g. 15 October"></div>
+                        <div class="rb-field" data-family-field="people"><label for="provider-travellers">{{ public.content.form_travellers }}</label><input id="provider-travellers" type="number" min="1" max="999" name="travellers"></div>
+                        <div class="rb-field" data-family-field="duration"><label for="provider-duration">Duration</label><input id="provider-duration" name="duration" maxlength="120" placeholder="e.g. full day / 3 hours"></div>
+                        <div class="rb-field" data-family-field="transport"><label for="provider-pickup">Pickup location</label><input id="provider-pickup" name="pickup_location" maxlength="300"></div>
+                        <div class="rb-field" data-family-field="transport"><label for="provider-drop">Drop location</label><input id="provider-drop" name="drop_location" maxlength="300"></div>
+                        <div class="rb-field" data-family-field="stay"><label for="provider-check-in">Check-in</label><input id="provider-check-in" name="check_in" maxlength="120"></div>
+                        <div class="rb-field" data-family-field="stay"><label for="provider-check-out">Check-out</label><input id="provider-check-out" name="check_out" maxlength="120"></div>
+                        <div class="rb-field" data-family-field="stay"><label for="provider-rooms">Rooms</label><input id="provider-rooms" type="number" min="1" max="100" name="rooms"></div>
+                        <div class="rb-field" data-family-field="stay"><label for="provider-nights">Nights</label><input id="provider-nights" type="number" min="1" max="365" name="nights"></div>
+                        <div class="rb-field" data-family-field="guide"><label for="provider-language">Preferred language</label><input id="provider-language" name="language" maxlength="120"></div>
+                    </div>
+                </fieldset>
+                <div class="rb-field">
+                    <label for="providerInquiryRequirements">Anything else we should know?</label>
+                    <textarea id="providerInquiryRequirements" name="requirements" rows="3" maxlength="10000" placeholder="Accessibility needs, timing or special arrangements"></textarea>
                 </div>
 
-                <div class="rb-field" style="margin-bottom:20px"><label for="providerInquiryName">Your name *</label><input id="providerInquiryName" name="name" required maxlength="200" autocomplete="name"></div>
-                <div class="rb-field" style="margin-bottom:20px"><label for="providerInquiryEmail">Email *</label><input id="providerInquiryEmail" type="email" name="email" required maxlength="254" autocomplete="email"></div>
-                <div class="rb-field" style="margin-bottom:20px"><label for="providerInquiryPhone">WhatsApp / Phone</label><input id="providerInquiryPhone" name="phone" maxlength="40" autocomplete="tel"></div>
-
-                <div style="margin-bottom:10px"><h3 style="margin:0;color:#111827;font-size:18px;font-weight:800">Service requirements</h3><p id="providerRequirementHelp" style="margin:4px 0 0;color:#64748b;font-size:13px">General fields are shown. Select a service to reveal more relevant fields.</p></div>
-                <div class="rb-requirement-grid">
-                    <div class="rb-field" data-family-field="travel"><label for="provider-travel-date">Travel / service date</label><input id="provider-travel-date" name="travel_date" maxlength="120" placeholder="e.g. 12 October 2026"></div>
-                    <div class="rb-field" data-family-field="return"><label for="provider-return-date">Return date</label><input id="provider-return-date" name="return_date" maxlength="120" placeholder="e.g. 15 October 2026"></div>
-                    <div class="rb-field" data-family-field="people"><label for="provider-travellers">Travellers / people</label><input id="provider-travellers" type="number" min="1" max="999" name="travellers"></div>
-                    <div class="rb-field" data-family-field="duration"><label for="provider-duration">Duration</label><input id="provider-duration" name="duration" maxlength="120" placeholder="e.g. full day / 3 hours"></div>
-                    <div class="rb-field" data-family-field="transport"><label for="provider-pickup">Pickup location</label><input id="provider-pickup" name="pickup_location" maxlength="300"></div>
-                    <div class="rb-field" data-family-field="transport"><label for="provider-drop">Drop location</label><input id="provider-drop" name="drop_location" maxlength="300"></div>
-                    <div class="rb-field" data-family-field="stay"><label for="provider-check-in">Check-in</label><input id="provider-check-in" name="check_in" maxlength="120"></div>
-                    <div class="rb-field" data-family-field="stay"><label for="provider-check-out">Check-out</label><input id="provider-check-out" name="check_out" maxlength="120"></div>
-                    <div class="rb-field" data-family-field="stay"><label for="provider-rooms">Rooms</label><input id="provider-rooms" type="number" min="1" max="100" name="rooms"></div>
-                    <div class="rb-field" data-family-field="stay"><label for="provider-nights">Nights</label><input id="provider-nights" type="number" min="1" max="365" name="nights"></div>
-                    <div class="rb-field" data-family-field="guide"><label for="provider-language">Preferred language</label><input id="provider-language" name="language" maxlength="120"></div>
-                </div>
-
-                <div class="rb-field" style="margin-top:20px"><label for="providerInquiryRequirements">Anything else we should know?</label><textarea id="providerInquiryRequirements" name="requirements" rows="5" maxlength="10000" placeholder="Tell us anything not covered above — special arrangements, accessibility needs, timing preferences, children, food preferences, equipment, route changes, or anything else."></textarea></div>
-
-                <div class="rb-enquiry-actions"><button type="button" class="rb-secondary-button" id="cancelProviderInquiry">Cancel</button><button type="submit" class="rb-primary-button">Send marketplace enquiry</button></div>
+                <div class="rb-enquiry-actions"><button type="button" class="rb-secondary-button" id="cancelProviderInquiry">Cancel</button><button type="submit" class="rb-primary-button">{{ public.content.form_submit }}</button></div>
             </form>
         </div>
     </div>
@@ -169,8 +237,6 @@
     const toggle=document.getElementById('serviceMultiSelectToggle');
     const label=document.getElementById('serviceMultiSelectLabel');
     const summary=document.getElementById('serviceSelectionSummary');
-    const subtitle=document.getElementById('providerInquirySubtitle');
-    const help=document.getElementById('providerRequirementHelp');
     const fields=[...document.querySelectorAll('[data-family-field]')];
     const checks=[...document.querySelectorAll('#serviceMultiSelectMenu input[type="checkbox"]')];
     const dialog=overlay?.querySelector('[role="dialog"]');
@@ -192,29 +258,51 @@
     }
     function refresh(){
         const chosen=selected();
-        if(!chosen.length){
-            label.textContent='General provider enquiry'; summary.textContent='Choose one or several services. Leave all unchecked for a general enquiry.'; subtitle.textContent='General provider enquiry';
-            fields.forEach(f=>f.style.display=['travel','people','duration'].includes(f.dataset.familyField)?'block':'none'); help.textContent='General fields are shown. Select a service to reveal more relevant fields.'; return;
-        }
         const names=chosen.map(c=>c.dataset.serviceName);
-        label.textContent=names.length===1?names[0]:names.length+' services selected'; summary.textContent=names.join(' • '); subtitle.textContent=names.length===1?names[0]:names.length+' services selected';
-        const visible=new Set(['travel','people','duration']); chosen.forEach(c=>family(c.dataset.categoryFamily).forEach(x=>visible.add(x)));
-        fields.forEach(f=>f.style.display=visible.has(f.dataset.familyField)?'block':'none'); help.textContent='Fields below adapt to the services you selected. You can still add anything else in the requirements box.';
+        label.textContent=names.length===0?'Select services':names.length===1?names[0]:names.length+' services selected';
+        summary.textContent=names.length>1?names.join(' · '):names.length===1?'You can select more than one service.':'Leave this blank to send a general enquiry.';
+        const visible=new Set(['travel','people','duration']);
+        chosen.forEach(c=>family(c.dataset.categoryFamily).forEach(x=>visible.add(x)));
+        fields.forEach(field=>field.hidden=!visible.has(field.dataset.familyField));
     }
-    function open(){lastFocused=document.activeElement;overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('providerInquiryName')?.focus(),50);}
-    function close(){overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';multi.classList.remove('open');toggle?.setAttribute('aria-expanded','false');if(lastFocused&&typeof lastFocused.focus==='function')lastFocused.focus();}
+    function setPicker(open){
+        multi.classList.toggle('open',open);
+        toggle.setAttribute('aria-expanded',String(open));
+    }
+    function open(){
+        lastFocused=document.activeElement;
+        overlay.classList.add('is-open');
+        overlay.setAttribute('aria-hidden','false');
+        document.body.style.overflow='hidden';
+        dialog.focus({preventScroll:true});
+    }
+    function close(){
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden','true');
+        document.body.style.overflow='';
+        setPicker(false);
+        lastFocused?.focus();
+    }
     openBtn?.addEventListener('click',open); closeBtn?.addEventListener('click',close); cancelBtn?.addEventListener('click',close);
     overlay?.addEventListener('click',e=>{if(e.target===overlay)close();});
-    toggle?.addEventListener('click',()=>{const isOpen=multi.classList.toggle('open');toggle.setAttribute('aria-expanded',String(isOpen));});
-    document.addEventListener('click',e=>{if(!multi.contains(e.target))multi.classList.remove('open');});
+    toggle.addEventListener('click',()=>setPicker(!multi.classList.contains('open')));
+    document.addEventListener('click',e=>{if(!multi.contains(e.target))setPicker(false);});
     checks.forEach(c=>c.addEventListener('change',refresh));
     document.addEventListener('keydown',e=>{
         if(!overlay.classList.contains('is-open')) return;
-        if(e.key==='Escape'){close();return;}
+        if(e.key==='Escape'){
+            if(multi.classList.contains('open')){
+                setPicker(false);
+                toggle.focus();
+            } else {
+                close();
+            }
+            return;
+        }
         if(e.key!=='Tab') return;
         const items=focusable(); if(!items.length){e.preventDefault();dialog?.focus();return;}
         const first=items[0], last=items[items.length-1];
-        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+        if(e.shiftKey&&(document.activeElement===first || document.activeElement===dialog)){e.preventDefault();last.focus();}
         else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
     });
     refresh();

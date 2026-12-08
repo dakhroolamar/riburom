@@ -20,15 +20,13 @@
       });
     }
   }
-  let contentState = null, contentKey = '', designState = null, selectedIndex = 0;
-  let collectionDirty = false, textDirty = false, designDirty = false, logoDirty = false, requestId = 0;
-  let galleryDesign = null, galleryDesignDirty = false, appearanceRequest = null;
-  const supportsGallery = section => ['hero', 'home_gallery'].includes(section) || section.startsWith('tour-');
+  let contentState = null, contentKey = '', selectedIndex = 0;
+  let collectionDirty = false, textDirty = false, requestId = 0;
   const metadataChanges = new Map();
   const page = document.querySelector('[data-cms-page]');
   const canContent = page?.dataset.canContent === 'true';
   const canMedia = page?.dataset.canMedia === 'true';
-  const dirty = () => collectionDirty || textDirty || designDirty || galleryDesignDirty || logoDirty || metadataChanges.size > 0;
+  const dirty = () => collectionDirty || textDirty || metadataChanges.size > 0;
   const changed = () => {collectionDirty = collectionSnapshot() !== originalCollection; summary();};
   function summary() {
     if ($('gallery-summary')) $('gallery-summary').textContent = `${state.items.length} of ${state.limit} photographs · ${collectionDirty || metadataChanges.size ? 'Unsaved changes' : 'Saved'}`;
@@ -51,36 +49,10 @@
       input.addEventListener('input', () => {item.value = input.value; textDirty = result.fields.some(f => f.value !== f.originalValue);});
     });
   }
-  async function loadDesign(section, ticket) {
-    if (!canMedia) return;
-    const result = await api('design/' + section);
-    if (ticket !== requestId) return;
-    designState = result;
-    $('design-fields').replaceChildren();
-    $('section-design').hidden = !result.fields.length;
-    $('design-empty').hidden = !!result.fields.length || (canMedia && supportsGallery(section));
-    result.fields.forEach(item => {
-      item.originalValue = item.value;
-      field(item.label, item.value, $('design-fields'), value => {
-        item.value = value; designDirty = result.fields.some(f => f.value !== f.originalValue);
-      }, 'color');
-    });
-  }
   function syncTokens(token) {
-    for (const draft of [contentState, designState, galleryDesign]) if (draft) draft.token = token;
+    if (contentState) contentState.token = token;
     const draftToken = document.querySelector('#cr-website-form input[name="token"]');
     if (draftToken) draftToken.value = token;
-  }
-  async function loadGalleryDesign(section, ticket) {
-    if (!canMedia || !supportsGallery(section)) return;
-    const result = await api('gallery-design/' + section);
-    if (ticket !== requestId) return;
-    galleryDesign = result;
-    $('gallery-autoplay').checked = result.values.autoplay;
-    $('gallery-interval').value = String(result.values.interval);
-    $('gallery-ratio').value = result.values.ratio;
-    $('image-preview').style.aspectRatio = matchMedia('(max-width:600px)').matches ? '4/3' : result.values.ratio;
-    $('gallery-design').hidden = false;
   }
   async function api(path, data, method) {
     const response = await fetch('/workspace/media-api/' + path, {
@@ -294,40 +266,28 @@
     });
     paginationControls(result, $('library-results'), async next => {libraryPage = next; await renderLibrary();});
   }
-  async function ensureAppearance() {
-    if (!page || appearanceRequest) return appearanceRequest;
-    const ticket = requestId;
-    appearanceRequest = Promise.all([loadDesign(contentKey, ticket), loadGalleryDesign(contentKey, ticket)]).catch(error => {
-      if (ticket === requestId) {appearanceRequest = null; fail(error);}
-    });
-    return appearanceRequest;
-  }
   document.querySelectorAll('[data-panel]').forEach(button => button.addEventListener('click', () => {
-    if (button.dataset.panel === 'appearance') ensureAppearance();
     document.querySelectorAll('[data-tab]').forEach(tab => tab.hidden = tab.dataset.tab !== button.dataset.panel);
     document.querySelectorAll('[data-panel]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
   }));
   async function selectSection(button) {
     if (busy) return status('Wait for the current save or upload to finish.');
     if (dirty() && !confirm('Discard unsaved changes before changing sections?')) {if ($('cms-section-picker')) $('cms-section-picker').value = contentKey; return;}
-    window.dispatchEvent(new Event('cms-discard'));
     const ticket = ++requestId;
-    collectionDirty = textDirty = designDirty = galleryDesignDirty = logoDirty = false; metadataChanges.clear();
-    contentState = designState = galleryDesign = null; appearanceRequest = null;
-    if ($('gallery-design')) $('gallery-design').hidden = true;
+    collectionDirty = textDirty = false; metadataChanges.clear();
+    contentState = null;
     $('image-preview').style.aspectRatio = '';
     contentKey = button?.dataset.section || page.dataset.cmsPage;
     key = '';
     if ($('cms-section-picker')) $('cms-section-picker').value = contentKey;
     $('section-title').textContent = button?.textContent || document.querySelector('h1').textContent;
     document.querySelectorAll('[data-section]').forEach(node => node.setAttribute('aria-pressed', String(node === button)));
-    if ($('logo-editor')) $('logo-editor').hidden = contentKey !== 'hero';
     $('media-editor').hidden = true; $('other-media').hidden = false;
     $('section-content').hidden = true;
-    if ($('section-design')) $('section-design').hidden = true;
     status('Loading section…');
     const collection = button?.dataset.collection;
-    document.querySelector(`[data-panel="${canMedia && collection ? 'media' : canContent && page.dataset.embedded !== 'true' ? 'content' : 'appearance'}"]`)?.click();
+    const panel = canMedia && (collection || !canContent || page.dataset.embedded === 'true') ? 'media' : 'content';
+    document.querySelector('[data-panel="' + panel + '"]')?.click();
     try {
       await Promise.all([loadContent(contentKey, ticket),
         canMedia && collection ? openCollection(collection, button.textContent, ticket) : Promise.resolve()]);
@@ -347,17 +307,6 @@
         contentState.fields.forEach(f => {f.originalValue = f.value;});
         syncTokens(contentState.token);
         textDirty = false; status('Section text saved.');
-      } catch (error) {fail(error);} finally {setBusy(false);}
-    };
-    if ($('section-design')) $('section-design').onsubmit = async event => {
-      event.preventDefault(); if (!designState || busy) return;
-      setBusy(true);
-      try {
-        const saved = await api('design/' + contentKey, {token:designState.token, values:Object.fromEntries(designState.fields.map(f => [f.name,f.value]))});
-        designState.token = saved.token;
-        designState.fields.forEach(f => {f.originalValue = f.value;});
-        syncTokens(designState.token);
-        designDirty = false; status('Section design saved.');
       } catch (error) {fail(error);} finally {setBusy(false);}
     };
     $('save-collection').onclick = async () => {
@@ -389,40 +338,5 @@
     $('library-filter').onchange = () => {libraryPage = 1; renderLibrary().catch(fail);};
     $('library-upload').onchange = event => uploadFiles(event.target.files).catch(fail);
     renderLibrary().catch(fail);
-  }
-  if ($('gallery-design')) {
-    $('gallery-design').addEventListener('input', () => {
-      galleryDesignDirty = !!galleryDesign && ($('gallery-autoplay').checked !== galleryDesign.values.autoplay ||
-        Number($('gallery-interval').value) !== galleryDesign.values.interval || $('gallery-ratio').value !== galleryDesign.values.ratio);
-      $('image-preview').style.aspectRatio = matchMedia('(max-width:600px)').matches ? '4/3' : $('gallery-ratio').value;
-    });
-    $('gallery-design').onsubmit = async event => {
-      event.preventDefault(); if (busy || !galleryDesign) return;
-      setBusy(true);
-      try {
-        galleryDesign = await api('gallery-design/' + contentKey, {token:galleryDesign.token, values:{
-          autoplay:$('gallery-autoplay').checked, interval:Number($('gallery-interval').value), ratio:$('gallery-ratio').value
-        }});
-        syncTokens(galleryDesign.token); galleryDesignDirty = false; status('Gallery design saved.');
-      } catch (error) {fail(error);} finally {setBusy(false);}
-    };
-  }
-  if ($('logo-editor')) {
-    let placement = {settings:{}, version:0}, savedPlacement = structuredClone(placement);
-    window.addEventListener('cms-discard', () => {placement = structuredClone(savedPlacement); preview();});
-    const values = () => placement.settings[$('logo-device').value] || {size:60,x:50,y:50};
-    function preview() {
-      const v = values(); for (const k of ['size','x','y']) $('logo-' + k).value = v[k];
-      $('logo-preview').style.maxWidth = ({desktop:700,tablet:540,mobile:320})[$('logo-device').value] + 'px';
-      Object.assign($('preview-logo').style, {width:v.size+'%', left:v.x+'%', top:v.y+'%'});
-    }
-    api('hero-placement').then(data => {placement=data; savedPlacement=structuredClone(data); preview();}).catch(fail);
-    $('logo-device').onchange = preview;
-    for (const k of ['size','x','y']) $('logo-' + k).oninput = () => {
-      placement.settings[$('logo-device').value] = {...values(), [k]:Number($('logo-' + k).value)};
-      logoDirty = JSON.stringify(placement.settings) !== JSON.stringify(savedPlacement.settings); preview();
-    };
-    $('logo-reset').onclick = () => {placement.settings[$('logo-device').value] = {size:60,x:50,y:50}; logoDirty = true; preview();};
-    $('logo-save').onclick = async () => {if (busy) return; setBusy(true); try {const result=await api('hero-placement', placement); placement.version=result.version; savedPlacement=structuredClone(placement); logoDirty = false; status('Logo placement saved.');} catch(error) {fail(error);} finally {setBusy(false);}};
   }
 })();

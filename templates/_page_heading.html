@@ -1,0 +1,7 @@
+{% macro page_heading(title, intro='', label='', centered=false) -%}
+<header class="rb-page-heading{% if centered %} rb-page-heading--centered{% endif %}">
+    {% if label %}<p class="rb-section-kicker">{{ label }}</p>{% endif %}
+    <h1 class="rb-hero-title">{{ title }}</h1>
+    {% if intro %}<p class="rb-page-lead">{{ intro }}</p>{% endif %}
+</header>
+{%- endmacro %}

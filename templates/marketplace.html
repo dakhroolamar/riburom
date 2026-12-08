@@ -31,18 +31,6 @@
 </div>
 
 {% if current_user.has_permission('manage_marketplace') %}
-<section class="panel appearance-panel">
-    <div class="between">
-        <div>
-            <h2>Public Marketplace Appearance</h2>
-            <p class="muted">Shared colours, typography weights and enquiry-form contrast used by the public marketplace. This is the same editor available from the CMS.</p>
-        </div>
-        <a class="btn btn-green" href="{{ url_for('workspace_marketplace_appearance') }}">Open Appearance Editor</a>
-    </div>
-</section>
-{% endif %}
-
-{% if current_user.has_permission('manage_marketplace') %}
 <section class="panel">
     <h2>Create Provider</h2>
     <form action="{{ url_for('marketplace_provider_create') }}" method="POST" enctype="multipart/form-data" class="grid grid-2">

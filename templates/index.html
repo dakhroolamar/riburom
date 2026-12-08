@@ -144,22 +144,22 @@
                 <a href="{{ whatsapp_contact }}" target="_blank" rel="noopener noreferrer" class="rb-text-link rb-contact-whatsapp">{{ public.content.whatsapp_text }}</a>
                 {% endif %}
             </div>
-            <form id="travel-enquiry-form" action="{{ url_for('send_message') }}" method="post" aria-labelledby="travel-enquiry-title">
+            <form id="travel-enquiry-form" action="{{ url_for('send_message') }}" method="post" aria-labelledby="travel-enquiry-title" class="rb-public-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="enquiry_type" value="travel">
                 {% set field_class = 'w-full border border-gray-300 p-3 rounded' %}
                 {% set label_class = 'block text-gray-700 font-bold mb-2' %}
                 <div class="rb-enquiry-fields">
                     <div>
-                        <label for="contact-name" class="{{ label_class }}">Name</label>
+                        <label for="contact-name" class="{{ label_class }}">{{ public.content.form_name }}</label>
                         <input id="contact-name" type="text" name="name" maxlength="120" autocomplete="name" class="{{ field_class }}" required>
                     </div>
                     <div>
-                        <label for="contact-phone" class="{{ label_class }}">Contact Number</label>
+                        <label for="contact-phone" class="{{ label_class }}">{{ public.content.form_phone }}</label>
                         <input id="contact-phone" type="tel" name="phone" maxlength="40" autocomplete="tel" class="{{ field_class }}" required>
                     </div>
                     <div>
-                        <label for="contact-travellers" class="{{ label_class }}">Number of Pax (Travellers)</label>
+                        <label for="contact-travellers" class="{{ label_class }}">{{ public.content.form_travellers }}</label>
                         <input id="contact-travellers" type="number" name="travellers" min="1" max="999" class="{{ field_class }}">
                     </div>
                     {% for name, (label, options) in travel_enquiry_preferences.items() %}
@@ -178,28 +178,28 @@
                         <input id="contact-duration" type="text" name="duration" maxlength="120" placeholder="Number of days and nights" class="{{ field_class }}">
                     </div>
                     <fieldset class="rb-enquiry-wide">
-                        <legend class="{{ label_class }}">Travel Date</legend>
+                        <legend class="{{ label_class }}">{{ public.content.form_dates }}</legend>
                         <div class="rb-enquiry-dates">
                             <div>
-                                <label for="contact-arrival" class="{{ label_class }}">Arrival Date</label>
+                                <label for="contact-arrival" class="{{ label_class }}">Arrival date</label>
                                 <input id="contact-arrival" type="date" name="travel_start" class="{{ field_class }}">
                             </div>
                             <div>
-                                <label for="contact-departure" class="{{ label_class }}">Departure Date</label>
+                                <label for="contact-departure" class="{{ label_class }}">Departure date</label>
                                 <input id="contact-departure" type="date" name="travel_end" class="{{ field_class }}">
                             </div>
                         </div>
                     </fieldset>
                     <div>
-                        <label for="contact-pickup-drop" class="{{ label_class }}">Pickup &amp; Drop Location</label>
+                        <label for="contact-pickup-drop" class="{{ label_class }}">Pickup and drop-off location</label>
                         <input id="contact-pickup-drop" type="text" name="pickup_drop" maxlength="300" class="{{ field_class }}">
                     </div>
                     <div>
-                        <label for="contact-tour" class="{{ label_class }}">Places You Wish to Visit</label>
+                        <label for="contact-tour" class="{{ label_class }}">Places you’d like to visit</label>
                         <input id="contact-tour" type="text" name="tour_interest" maxlength="200" class="{{ field_class }}">
                     </div>
                     <div class="rb-enquiry-wide">
-                        <label for="contact-message" class="{{ label_class }}">Special Requirements (if any)</label>
+                        <label for="contact-message" class="{{ label_class }}">{{ public.content.form_message }}</label>
                         <textarea id="contact-message" name="message" rows="4" maxlength="5000" class="{{ field_class }}"></textarea>
                     </div>
                 </div>

@@ -99,7 +99,7 @@ class MarketplaceMultiServiceInquiryTests(unittest.TestCase):
         self.assertEqual(inquiry.service_name, 'General provider enquiry')
         self.assertEqual(json.loads(inquiry.selected_services_json), [])
         self.assertIn(b'Your enquiry has been received', response.data)
-        self.assertIn(b'Continue browsing', response.data)
+        self.assertIn(b'Browse marketplace', response.data)
         self.assertIn(b'General provider enquiry', response.data)
         dispatch.assert_called_once()
 
@@ -128,7 +128,7 @@ class MarketplaceMultiServiceInquiryTests(unittest.TestCase):
         self.assertIn('Local Driver', outbox.body)
         self.assertIn(b'Your enquiry has been received', response.data)
         self.assertIn(b'Guided Walk + 1 more', response.data)
-        self.assertIn(b'Continue browsing', response.data)
+        self.assertIn(b'Browse marketplace', response.data)
         dispatch.assert_called_once()
 
     def test_oversized_selection_is_rejected_before_service_lookup(self):

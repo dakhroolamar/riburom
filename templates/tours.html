@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% from '_page_heading.html' import page_heading %}
 {% from '_tour_card.html' import tour_card with context %}
 <html lang="en">
 <head>
@@ -13,14 +14,8 @@
 </head>
 <body class="rb-public-site rb-studio-public rb-editorial rb-page-enter bg-gray-50 text-gray-800 font-sans">
 {% include '_nav.html' %}{% include '_flash.html' %}
-<main class="rb-discovery-layout rb-tour-collection">
-    <header class="rb-collection-heading rb-collection-heading--page">
-        <div>
-            <p class="rb-section-kicker">{{ public.content.tours_page_eyebrow }}</p>
-            <h1 class="rb-hero-title">{{ public.content.tours_page_heading }}</h1>
-            <p>{{ public.content.tours_page_intro }}</p>
-        </div>
-    </header>
+<main class="rb-page rb-tour-collection">
+    {{ page_heading(public.content.tours_page_heading, public.content.tours_page_intro, public.content.tours_page_eyebrow) }}
     <div class="rb-tour-grid">
         {% for pkg in packages %}
         {{ tour_card(pkg, 'h2', public.content.tours_view_button) }}

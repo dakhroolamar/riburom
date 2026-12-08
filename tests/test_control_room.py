@@ -240,8 +240,8 @@ class ControlRoomTests(unittest.TestCase):
             page = self.client.get('/stories/featured')
             self.assertEqual(page.status_code, 200)
             self.assertIn(b'The King Who Could Not Be Killed', page.data)
-            self.assertIn(b'height:auto', page.data)
-            self.assertIn(b'js/ri-burom-motion.js', page.data)
+            self.assertIn(b'class="rb-article-cover"', page.data)
+            self.assertIn(b'class="rb-reading"', page.data)
             home = self.client.get('/').data
             self.assertNotIn(b'data-rb-hero-animation-video', home)
             self.assertNotIn(b'js/hero-intro.js', home)
@@ -259,7 +259,7 @@ class ControlRoomTests(unittest.TestCase):
             self.assertIn(b'Folklore &amp; Legends', listing)
             self.assertIn(b'href="/stories/featured"', listing)
             self.assertIn(b'The King Who Could Not Be Killed', listing)
-            self.assertIn(b'No published stories in this category.', self.client.get('/stories?category=Nature').data)
+            self.assertIn(b'No stories in this category.', self.client.get('/stories?category=Nature').data)
             self.assertNotIn(b'id="about-blog"', self.client.get('/about').data)
             self.assertNotIn(b'The King Who Could Not Be Killed', self.client.get('/about').data)
             self.client.post('/update_blog', data={'blog_title': 'Unpublished'})
@@ -656,7 +656,7 @@ class ControlRoomTests(unittest.TestCase):
     def test_website_embeds_media_without_loading_public_preview(self):
         response = self.client.get('/workspace/control/website')
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'Page Media & Appearance', response.data)
+        self.assertIn(b'Page media', response.data)
         self.assertIn(b'id="upload-images"', response.data)
         self.assertNotIn(b'<iframe', response.data)
         self.assertNotIn(b'Content JSON', response.data)

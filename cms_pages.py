@@ -11,7 +11,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy import String, cast, or_, literal, select
 
 from models import db, Package, SiteSettings, AboutContent, TeamMember
-from cms_media_models import MediaAsset, MediaCollection, MediaCollectionItem, PageSection
+from cms_media_models import MediaAsset, MediaCollection, MediaCollectionItem
 from storage import imgsrc, save_image
 from indexnow import notify_indexnow_cms_change, notify_indexnow_paths, public_paths_for_cms_change
 
@@ -125,13 +125,7 @@ def collection_media(key, legacy=True, collections=None):
 
 
 def gallery_settings(key):
-    from app import get_public_config, get_site_settings
-    raw = get_public_config(get_site_settings()).get('theme', {}).get('gallery_behavior', {}).get(key, {})
-    defaults = {'autoplay': key in ('hero', 'home_gallery'), 'interval': 6000,
-                'ratio': '4/3' if key.startswith('tour-') else '16/9'}
-    return {name: raw.get(name) if type(raw.get(name)) is type(default) and raw.get(name) in allowed else default
-            for name, default, allowed in [('autoplay', defaults['autoplay'], (True, False)),
-                ('interval', 6000, (5000, 6000, 7000)), ('ratio', defaults['ratio'], ('16/9', '3/2', '4/3'))]}
+    return {'autoplay': False, 'interval': 6000, 'ratio': '4/3' if key.startswith('tour-') else '16/9'}
 
 
 def public_tour_cards(*order_by, limit=None):
@@ -287,72 +281,6 @@ def register_cms_pages(app):
                 return name.replace('_', ' ').capitalize()
             return jsonify(fields=[dict(name=name, label=label(name), value=cfg.get('content', {}).get(name, '')) for name in fields], token=public_config_token(settings))
         return handle()
-
-    @app.route('/workspace/media-api/design/<section>', methods=['GET', 'POST'])
-    def cms_section_design(section):
-        from cms_routes import SECTION_STYLE_DEFAULTS
-        from app import get_public_config
-        from config_concurrency import public_config_token, public_config_token_matches
-
-        @cms_media_required
-        def handle():
-            style_key = {'home_about_gallery': 'home_about', 'footer_partners': 'footer',
-                         'about': 'about_header', 'contact': 'home_contact'}.get(section, section)
-            defaults = SECTION_STYLE_DEFAULTS.get(style_key, {})
-            fields = ['background_color', 'heading_color', 'body_color', 'eyebrow_color'] if defaults else []
-            settings = get_site_settings()
-            cfg = get_public_config(settings)
-            styles = cfg.setdefault('theme', {}).setdefault('sections', {})
-            if request.method == 'POST':
-                data = request.get_json() or {}
-                if not isinstance(data, dict):
-                    abort(400)
-                if not public_config_token_matches(settings, data.get('token')):
-                    return jsonify(error='The site design changed. Reload before saving.'), 409
-                values = data.get('values')
-                if not fields or not isinstance(values, dict) or any(
-                    name not in fields or not isinstance(value, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', value)
-                    for name, value in values.items()
-                ):
-                    abort(400)
-                styles.setdefault(style_key, {}).update(values)
-                settings.public_config_json = json.dumps(cfg, ensure_ascii=False)
-                add_audit('updated', 'cms_design', section, 'Section colors')
-                notify_indexnow_cms_change(section, stage_only=True)
-                db.session.commit()
-            values = {**defaults, **styles.get(style_key, {})}
-            return jsonify(fields=[dict(name=name, label=name.replace('_color', '').capitalize(), value=values[name])
-                                   for name in fields], token=public_config_token(settings))
-        return handle()
-
-    @app.route('/workspace/media-api/gallery-design/<key>', methods=['GET', 'POST'])
-    @cms_media_required
-    def cms_gallery_design(key):
-        from app import get_public_config
-        from config_concurrency import public_config_token, public_config_token_matches
-        if key not in ('hero', 'home_gallery'):
-            if not key.startswith('tour-') or not key[5:].isdigit():
-                abort(404)
-            db.get_or_404(Package, int(key[5:]))
-        settings = get_site_settings()
-        if request.method == 'POST':
-            data = request.get_json() or {}
-            if not isinstance(data, dict):
-                abort(400)
-            if not public_config_token_matches(settings, data.get('token')):
-                return jsonify(error='The site design changed. Reload before saving.'), 409
-            values = data.get('values')
-            if (not isinstance(values, dict) or set(values) != {'autoplay', 'interval', 'ratio'} or
-                type(values.get('autoplay')) is not bool or type(values.get('interval')) is not int or
-                values.get('interval') not in (5000, 6000, 7000) or values.get('ratio') not in ('16/9', '3/2', '4/3')):
-                abort(400)
-            cfg = get_public_config(settings)
-            cfg.setdefault('theme', {}).setdefault('gallery_behavior', {})[key] = values
-            settings.public_config_json = json.dumps(cfg, ensure_ascii=False)
-            add_audit('updated', 'cms_gallery_design', key, 'Gallery playback and proportions')
-            notify_indexnow_cms_change(key, stage_only=True)
-            db.session.commit()
-        return jsonify(values=gallery_settings(key), token=public_config_token(settings))
 
     @app.route('/workspace/media-api/assets', methods=['GET', 'POST'])
     @cms_media_required
@@ -557,39 +485,3 @@ def register_cms_pages(app):
             db.session.rollback()
             return jsonify(error='Another editor saved first. Reload before saving.'), 409
         return jsonify(ok=True, version=collection.version, asset_versions={str(i.asset_id): i.asset.version for i in collection.items})
-
-    @app.route('/workspace/media-api/hero-placement', methods=['GET', 'POST'])
-    @cms_media_required
-    def cms_hero_placement():
-        section = PageSection.query.filter_by(page='home', key='hero').first()
-        if request.method == 'GET':
-            return jsonify(settings=section.settings if section else {}, version=section.version if section else 0)
-        data = request.get_json() or {}
-        if data.get('version') != (section.version if section else 0):
-            return jsonify(error='The logo placement changed. Reload before saving.'), 409
-        values = {}
-        for device in ('desktop', 'tablet', 'mobile'):
-            values[device] = {}
-            for field, default, low, high in [('x', 50, 0, 100), ('y', 50, 0, 100), ('size', 60, 20, 90)]:
-                value = data.get('settings', {}).get(device, {}).get(field, default)
-                if type(value) is not int or not low <= value <= high:
-                    abort(400)
-                values[device][field] = value
-        if not section:
-            section = PageSection(page='home', key='hero')
-            db.session.add(section)
-        section.settings = values
-        notify_indexnow_cms_change('home', stage_only=True)
-        try:
-            db.session.commit()
-        except StaleDataError:
-            db.session.rollback()
-            return jsonify(error='Another editor saved first. Reload before saving.'), 409
-        return jsonify(ok=True, version=section.version)
-
-    @app.context_processor
-    def cms_public_helpers():
-        def placement():
-            section = PageSection.query.filter_by(page='home', key='hero').first()
-            return section.settings if section else {}
-        return {'cms_logo_placement': placement}

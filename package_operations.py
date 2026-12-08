@@ -4,6 +4,33 @@ from decimal import Decimal, InvalidOperation
 from types import SimpleNamespace
 
 
+_TOUR_RATE = re.compile(
+    r'(?:from\s+)?(?:(?:₹|INR|Rs\.?)\s*)?'
+    r'(?P<number>[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})*,[0-9]{3})'
+    r'(?:\.(?P<paise>[0-9]{1,2}))?'
+    r'(?:\s*(?:(?:/|per)\s*)?(?P<unit>person|pax|group))?',
+    re.IGNORECASE,
+)
+
+
+def format_tour_price(value):
+    """Return the public price and whether it can use a starting-price label."""
+    text = (value or '').strip()
+    match = _TOUR_RATE.fullmatch(text)
+    if not match:
+        return ('Price on request' if text.casefold() == 'price on request' else text, False)
+
+    rupees = str(int(match['number'].replace(',', '')))
+    if len(rupees) > 3:
+        head, tail = rupees[:-3], rupees[-3:]
+        rupees = re.sub(r'\B(?=(?:[0-9]{2})+$)', ',', head) + ',' + tail
+    paise = (match['paise'] or '').ljust(2, '0')
+    amount = f'₹{rupees}' if paise == '00' else f'₹{rupees}.{paise}'
+    unit = (match['unit'] or '').lower()
+    basis = {'pax': 'per person', 'person': 'per person', 'group': 'per group'}
+    return ' '.join(part for part in (amount, basis.get(unit)) if part), True
+
+
 def editor_draft(package, form):
     values = {key: form.get(key, getattr(package, key, '') or '') for key in
               ('title', 'description', 'location', 'duration', 'price', 'category', 'best_season', 'difficulty', 'itinerary', 'included', 'excluded', 'sort_order')}

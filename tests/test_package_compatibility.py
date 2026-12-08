@@ -135,5 +135,25 @@ class PackageCompatibilityTests(unittest.TestCase):
         self.assertEqual(package.package_items, [])
 
 
+class PublicTourPriceTests(unittest.TestCase):
+    def test_regular_and_legacy_prices_use_the_same_display(self):
+        from package_operations import format_tour_price
+
+        prices = {
+            '₹ 23,400.00 per person': ('₹23,400 per person', True),
+            '19,999': ('₹19,999', True),
+            '6000 pax': ('₹6,000 per person', True),
+            'INR 123456.5 / group': ('₹1,23,456.50 per group', True),
+            'From Rs. 15000 per person': ('₹15,000 per person', True),
+            'price on request': ('Price on request', False),
+            'Contact us for family rates': ('Contact us for family rates', False),
+            '₹1,500–₹2,000': ('₹1,500–₹2,000', False),
+            'US$ 99': ('US$ 99', False),
+        }
+        for source, display in prices.items():
+            with self.subTest(source=source):
+                self.assertEqual(format_tour_price(source), display)
+
+
 if __name__ == '__main__':
     unittest.main()
