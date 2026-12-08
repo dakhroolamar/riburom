@@ -5,6 +5,7 @@ on:
     branches: [codex/cloudflare-free-hosting]
     paths:
       - 'app.py'
+      - 'cms_pages.py'
       - 'templates/**'
       - 'static/**'
       - 'deploy/cloudflare/**'
