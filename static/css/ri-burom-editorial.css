@@ -650,6 +650,7 @@ body.rb-public-site.rb-studio-public .rb-about-hero { background:var(--rb-studio
   border-radius:4px;
 }
 .rb-studio-public #marketplace-search { padding-right:48px; }
+.rb-studio-public #marketplace-search-clear { right:.25rem; }
 .rb-studio-public .rb-marketplace-modes {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -749,7 +750,7 @@ body.rb-public-site.rb-studio-public .rb-about-hero { background:var(--rb-studio
 .rb-studio-public .rb-public-form :is(input,select,textarea):focus { border-color:var(--rb-primary); }
 .rb-studio-public .rb-public-form label { color:var(--rb-studio-ink); font-size:.88rem; font-weight:650; }
 .rb-studio-public .rb-confirmation { max-width:760px; }
-.rb-studio-public .rb-confirmation-detail { margin:24px 0; }
+.rb-studio-public .rb-confirmation-detail { margin:24px 0; column-gap:1.5rem; }
 .rb-studio-public .rb-confirmation-detail dt { color:var(--rb-studio-muted); font-size:.85rem; }
 .rb-studio-public .rb-confirmation-detail dd { margin:0 0 12px; font-weight:600; }
 
