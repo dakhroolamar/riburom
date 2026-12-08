@@ -19,7 +19,7 @@ from werkzeug.utils import secure_filename
 
 from models import db, User, Message, Package, AuditLog
 from marketplace_models import Provider, Service, ServiceCategory, ProviderType, MarketplaceInquiry
-from cms_media_models import MediaAsset
+from cms_media_models import MediaAsset, MediaCollection, MediaCollectionItem
 from control_room_models import (
     LeadWorkspace, Trip, TripUpdate, Quote, PartnerDocument, WebsiteRevision,
     ControlPreference, Invoice, AssetMetadata, LibraryVideo, ServiceInventory, PartnerOperations,
@@ -31,7 +31,8 @@ TITLES = {
     'trips': ('Trips & Operations', 'Plan. Monitor. Deliver extraordinary travel experiences across Meghalaya.'),
     'marketplace': ('Marketplace Inventory', 'Manage and showcase Meghalayaâ€™s authentic travel experiences.'),
     'partners': ('Partner Network', 'Our trusted network of local partners powering meaningful travel across Meghalaya.'),
-    'website': ('Website Manager', 'Create, manage and publish your digital presence. Showcase Meghalayaâ€™s extraordinary travel experiences.'),
+    'website': ('Website Manager', 'Edit page text, manage photos and publish changes.'),
+    'awards': ('Awards & Certifications', 'Manage the images displayed at the bottom of the homepage.'),
     'media': ('Media Library', 'Manage and organize your digital assets for Meghalayaâ€™s travel experiences.'),
     'reviews': ('Customer Reviews', 'Check the full review and attachments before publishing.'),
     'billing': ('Billing & Invoices', 'Prepare traveller invoices and track their payment status.'),
@@ -280,14 +281,14 @@ def navigation():
     checks = {'overview': (), 'enquiries': ('view_messages', 'manage_messages', 'view_marketplace_inquiries', 'manage_marketplace_inquiries'),
         'trips': ('manage_tours',), 'marketplace': ('view_marketplace', 'manage_marketplace', 'manage_tours'),
         'partners': ('view_marketplace', 'manage_marketplace'), 'website': ('manage_about', 'manage_media', 'manage_structure'),
-        'media': ('manage_media',), 'reviews': ('manage_about',), 'billing': ('manage_users',), 'settings': ('manage_users',)}
-    return [(key, {'overview': 'Overview', 'website': 'Website', 'media': 'Media', 'reviews': 'Customer Reviews', 'billing': 'Billing & Invoices', 'settings': 'Settings'}.get(key, key.title()))
+        'media': ('manage_media',), 'awards': ('manage_media',), 'reviews': ('manage_about',), 'billing': ('manage_users',), 'settings': ('manage_users',)}
+    return [(key, {'overview': 'Overview', 'website': 'Website', 'media': 'Media', 'awards': 'Awards & Certifications', 'reviews': 'Customer Reviews', 'billing': 'Billing & Invoices', 'settings': 'Settings'}.get(key, key.title()))
             for key, perms in checks.items() if (not perms or allowed(*perms)) and (key != 'billing' or user().role == 'owner')]
 
 
 def register_control_room(app):
     from app import get_site_settings, get_public_config, add_audit
-    from cms_pages import PAGES, CONTENT, HOME, COLLECTIONS
+    from cms_pages import PAGES, CONTENT, HOME, COLLECTIONS, AWARDS_COLLECTION, public_collections, read_cms_image
     from config_concurrency import public_config_token, public_config_token_matches
 
     @app.context_processor
@@ -481,19 +482,27 @@ def register_control_room(app):
             latest = revisions[0] if revisions and not revisions[0].published_at and not revisions[0].is_backup else None
             payload = json.loads(latest.payload_json) if latest else {'content': cfg['content'], 'home': cfg['home']}
             section_keys = {'home': ['hero', 'home_about_gallery', 'home_tours', 'home_why', 'home_blog', 'home_contact'], 'footer': ['footer_partners']}.get(page, [page])
-            fields = list(dict.fromkeys(name for key in section_keys for name in CONTENT.get(key, [])))
             context.update(sections=HOME if page == 'home' else [(page, PAGES[page])], collections=COLLECTIONS,
                 packages=Package.query.order_by(Package.sort_order, Package.id).all() if page == 'tour-detail' else [],
                 content_sections=[(dict(HOME).get(key, PAGES.get(key, key.replace('_',' ').title())), CONTENT.get(key, [])) for key in section_keys if CONTENT.get(key)],
-                pages=PAGES, page=page, payload=payload, fields=fields, revisions=revisions,
-                revision=latest, config_token=public_config_token(context['settings']), public=cfg,
-                preview_url={'home': '/', 'tours': '/all_tours', 'marketplace': '/marketplace', 'about': '/about', 'contact': '/#contact'}.get(page, '/'))
+                pages=PAGES, page=page, payload=payload, revisions=revisions,
+                revision=latest, config_token=public_config_token(context['settings']), public=cfg)
             context['draft_changes'] = [name.replace('_', ' ').title() for name in payload.get('content', {}) if payload['content'][name] != cfg['content'].get(name)] if latest else []
             if latest and payload.get('home') != cfg['home']:
                 context['draft_changes'].append('Homepage layout')
-            context['stats'] = [('file', len(PAGES), 'Website Areas', 'green'), ('file', WebsiteRevision.query.filter_by(published_at=None, is_backup=False).count(), 'Saved Drafts', 'sand'),
-                                ('alert', sum(not cfg['content'].get(n) for n in ('site_title', 'meta_description')), 'SEO Fields Missing', 'rose'),
-                                ('clock', WebsiteRevision.query.filter(WebsiteRevision.created_at >= datetime.utcnow() - timedelta(days=30)).count(), 'Recent Updates', 'blue')]
+            views = {}
+            if allowed('manage_media'):
+                views['media'] = 'Photos'
+            if allowed('manage_about'):
+                views.update(content='Text and SEO', history='History')
+            context.update(views=views, view=request.args.get('view', next(iter(views), '')),
+                           preview_url={'home': '/', 'tours': '/all_tours', 'marketplace': '/marketplace',
+                                        'about': '/about', 'contact': '/#contact', 'footer': '/#footer'}.get(page))
+            if context['view'] and context['view'] not in views:
+                abort(404)
+        if section == 'awards':
+            collection = public_collections([AWARDS_COLLECTION]).get(AWARDS_COLLECTION)
+            context['awards'] = collection.items if collection else []
         if section == 'media':
             context['stats'] = [('image', MediaAsset.query.count() + LibraryVideo.query.count(), 'Total Assets', 'green'),
                                 ('camera', MediaAsset.query.count(), 'Photos', 'sand'),
@@ -501,6 +510,7 @@ def register_control_room(app):
                                 ('database', f'{((db.session.query(func.sum(MediaAsset.byte_size)).scalar() or 0) + (db.session.query(func.sum(LibraryVideo.byte_size)).scalar() or 0)) / 1048576:.1f} MB', 'Known Storage Used', 'purple')]
         if section == 'billing':
             context['invoices'] = list_page(Invoice.query, [Invoice.id.desc()], 'invoices', 'Invoices', context)
+            context['format_inr'] = format_inr
         if section == 'settings':
             if user().role != 'owner':
                 abort(403)
@@ -964,6 +974,61 @@ def register_control_room(app):
         partner.status = action
         return save(partner, 'partners', 'Partner review saved.')
 
+    @app.post('/workspace/control/awards')
+    @require('manage_media')
+    def control_award_upload():
+        from storage import save_image
+        from sqlalchemy.exc import IntegrityError
+        from werkzeug.exceptions import RequestEntityTooLarge
+
+        title = text('title', 240, True).strip()
+        if not title:
+            abort(400, description='Enter a title for the CMS.')
+        file = request.files.get('image')
+        try:
+            width, height, byte_size = read_cms_image(file)
+            path = save_image(file)
+        except RequestEntityTooLarge:
+            flash('Choose an image of 12 MB or less.', 'error')
+            return redirect(url_for('control_room', section='awards'))
+        except (ValueError, OSError) as exc:
+            flash(str(exc), 'error')
+            return redirect(url_for('control_room', section='awards'))
+        except Exception:
+            app.logger.exception('Homepage award upload failed')
+            flash('The image could not be uploaded. Try again.', 'error')
+            return redirect(url_for('control_room', section='awards'))
+
+        collection = MediaCollection.query.filter_by(key=AWARDS_COLLECTION).with_for_update().first()
+        if collection is None:
+            collection = MediaCollection(key=AWARDS_COLLECTION, title='Homepage awards and certifications')
+            try:
+                with db.session.begin_nested():
+                    db.session.add(collection)
+                    db.session.flush()
+            except IntegrityError:
+                collection = MediaCollection.query.filter_by(key=AWARDS_COLLECTION).with_for_update().one()
+        asset = MediaAsset(path=path, title=title, width=width, height=height, byte_size=byte_size)
+        position = max((item.position for item in collection.items), default=-1) + 1
+        collection.items.append(MediaCollectionItem(asset=asset, position=position))
+        add_audit('published', 'homepage_award', None, title)
+        db.session.commit()
+        flash('Image added to the homepage.', 'success')
+        return redirect(url_for('control_room', section='awards'))
+
+    @app.post('/workspace/control/awards/<int:item_id>/remove')
+    @require('manage_media')
+    def control_award_remove(item_id):
+        collection = MediaCollection.query.filter_by(key=AWARDS_COLLECTION).with_for_update().first()
+        item = next((item for item in collection.items if item.id == item_id), None) if collection else None
+        if item is None:
+            abort(404)
+        add_audit('unpublished', 'homepage_award', item.id, item.asset.title)
+        collection.items.remove(item)
+        db.session.commit()
+        flash('Image removed from the homepage.', 'success')
+        return redirect(url_for('control_room', section='awards'))
+
     @app.route('/workspace/control/website/<page>/draft', methods=['POST'])
     @require('manage_about')
     def control_website_draft(page):
@@ -994,7 +1059,7 @@ def register_control_room(app):
         add_audit('drafted', 'website', page)
         db.session.commit()
         flash('Draft saved. The public website is unchanged.', 'success')
-        return redirect(url_for('control_room', section='website', page=page))
+        return redirect(url_for('control_room', section='website', page=page, view='content'))
 
     @app.post('/workspace/control/reviews/<int:review_id>/reply')
     @require('manage_about')
@@ -1081,7 +1146,7 @@ def register_control_room(app):
         notify_indexnow_cms_change(revision.page, stage_only=True)
         db.session.commit()
         flash('Website changes published.', 'success')
-        return redirect(url_for('control_room', section='website', page=revision.page))
+        return redirect(url_for('control_room', section='website', page=revision.page, view='content'))
 
     @app.route('/workspace/control/website/revisions/<int:revision_id>/restore', methods=['POST'])
     @require('manage_about')
@@ -1095,7 +1160,7 @@ def register_control_room(app):
         db.session.add(revision)
         db.session.commit()
         flash('Revision restored as a draft. Review it before publishing.', 'success')
-        return redirect(url_for('control_room', section='website', page=old.page))
+        return redirect(url_for('control_room', section='website', page=old.page, view='content'))
 
     @app.route('/workspace/control/media/metadata/<int:asset_id>', methods=['POST'])
     @require('manage_media')
@@ -1184,17 +1249,27 @@ def register_control_room(app):
         flash('Notification preferences saved for the organisation.', 'success')
         return redirect(url_for('control_room', section='settings'))
 
-    from invoice_document import FIELDS, MODES, clean, details_for, parse_details, totals, word_file
+    from invoice_document import (
+        FIELDS, GST_COMPONENTS, MODES, clean, details_for, document_title,
+        format_inr, parse_details, totals, word_file,
+    )
 
     def invoice_editor(invoice=None):
         return render_template('control_room/invoice_editor.html', section='billing', title='Edit invoice' if invoice else 'Create invoice',
-                               invoice=invoice, data=details_for(invoice, get_site_settings()), fields=FIELDS, modes=MODES)
+                               invoice=invoice, data=details_for(invoice, get_site_settings()), fields=FIELDS, modes=MODES,
+                               gst_modes=GST_COMPONENTS, format_inr=format_inr)
 
     def store_invoice(invoice):
         details = parse_details(request.form)
         calculated = totals(details)
+        if details['mode'] != 'No GST' and (
+            details['recipient_gstin'] or (details['mode'] in GST_COMPONENTS and calculated['taxable_subtotal'] >= 50000)
+        ) and not details['recipient']:
+            abort(400, description='Enter the recipient billing address.')
         invoice.customer = clean(text('customer', 200, True), 200)
         invoice.due_date = day('due_date')
+        if invoice.due_date < date.fromisoformat(details['issued']):
+            abort(400, description='The due date must be on or after the issue date.')
         invoice.description = details['lines'][0]['description']
         invoice.amount = calculated['total']
         invoice.details = details
@@ -1240,5 +1315,7 @@ def register_control_room(app):
             return send_file(word_file(invoice, data, amounts), as_attachment=True,
                              mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                              download_name=f'RB-I-{invoice.id:05d}.docx')
-        return render_template('control_room/invoice_preview.html', section='billing', title=f'Invoice RB-I-{invoice.id:05d}',
-                               invoice=invoice, data=data, amounts=amounts)
+        return render_template('control_room/invoice_preview.html', section='billing',
+                               title=f'{document_title(data["mode"])} RB-I-{invoice.id:05d}',
+                               invoice=invoice, data=data, amounts=amounts,
+                               format_inr=format_inr, has_gst=data['mode'] in GST_COMPONENTS)

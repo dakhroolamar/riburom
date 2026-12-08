@@ -9,16 +9,16 @@
   {% endif %}
   <section id="section-panel" class="editor-surface">
     <div class="section-heading"><div><h2 id="section-title">{{ pages[page] }}</h2></div><span class="live-label">Published page</span></div>
-    <nav class="tabs" aria-label="Editing panels">
+    {% if not embedded|default(false) %}<nav class="tabs" aria-label="Editing panels">
       {% if can_content and not embedded|default(false) %}<button type="button" data-panel="content" aria-pressed="true">Content</button>{% endif %}
       {% if can_media %}<button type="button" data-panel="media">Page Media</button>{% endif %}
-    </nav>
+    </nav>{% endif %}
     <div data-tab="content" {% if not can_content or embedded|default(false) %}hidden{% endif %}>
       <form id="section-content"><div id="content-fields"></div><button type="submit">Save text</button></form>
       <p id="content-empty" hidden>This section has no page text to edit.</p>
       {% if page in ['marketplace','provider'] %}<p>Manage provider profiles and their listings in Business.</p><a class="button" href="{{ url_for('workspace_marketplace') }}">Manage marketplace</a>{% endif %}
     </div>
-    <div data-tab="media" hidden>{% include '_cms_media_editor.html' %}<p id="other-media">This section has no gallery. For shared images and other content, open Media & Assets.</p></div>
+    <div data-tab="media" {% if not embedded|default(false) %}hidden{% endif %}>{% include '_cms_media_editor.html' %}<p id="other-media">This section has no gallery. For shared images and other content, open Media & Assets.</p></div>
   </section>
   </div>
   <p id="editor-status" role="status" aria-live="polite"></p>

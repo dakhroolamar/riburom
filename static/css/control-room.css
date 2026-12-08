@@ -54,7 +54,7 @@
 .cr-body label{font-size:13px;color:#374b41;font-weight:500}
 .cr-body input,.cr-body select,.cr-body textarea{font-size:14px;min-height:44px;border-color:var(--cr-line);border-radius:6px}
 .cr-body input[type=checkbox],.cr-body input[type=radio]{min-height:18px;width:18px;height:18px;flex-shrink:0}
-.cr-body button,.cr-body .cr-button{min-height:44px;font-size:14px;background:var(--cr-forest);border-color:var(--cr-forest);border-radius:6px;box-shadow:none}
+.cr-body button,.cr-body .cr-button{min-height:44px;font-size:14px;background:var(--cr-forest);color:#fff;border-color:var(--cr-forest);border-radius:6px;box-shadow:none}
 .cr-body button.small,.cr-body .cr-button.small{font-size:13px;padding:8px 12px}
 .cr-body button.secondary,.cr-body .cr-button.secondary{background:#fff;color:var(--cr-forest);border-color:#b9cbc1}
 .cr-body button.soft,.cr-body .cr-button.soft{background:#f0f5f2;color:var(--cr-forest);border-color:var(--cr-line)}
@@ -62,8 +62,8 @@
 .cr-body button:disabled{cursor:not-allowed}
 .cr-body .cr-sidebar{background:var(--cr-forest);padding:22px 10px;min-height:0;overflow-y:auto}
 .cr-body .cr-brand{margin:0 12px 24px;gap:10px}
-.cr-body .cr-brand span{font:600 20px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:1px}
-.cr-body .cr-brand small{font-size:10px;letter-spacing:2px;color:#d0dfd7}
+.cr-body .cr-brand .cr-brand-mark{width:42px;height:48px;flex:none;object-fit:contain}
+.cr-body .cr-brand .cr-brand-wordmark{width:108px;max-width:calc(100% - 52px);height:38px;object-fit:contain;filter:brightness(0) invert(1)}
 .cr-body .cr-nav-link{min-height:44px;gap:14px;padding:10px 14px;margin-bottom:8px;font-size:14px}
 .cr-body .cr-nav-link.active{background:#345d4e;box-shadow:none}
 .cr-body .cr-nav-link.active:before{width:3px;background:#d2e3d9}
@@ -79,7 +79,7 @@
 .cr-body .cr-page-heading p{font-size:14px;line-height:1.6;margin-top:4px}
 .cr-body .cr-panel,.cr-body .cr-detail{border-color:var(--cr-line);border-radius:8px;box-shadow:none;padding:18px}
 .cr-body .cr-panel-heading{margin-bottom:14px}
-.cr-body .cr-panel-heading>a{font-size:13px;color:var(--cr-forest);text-decoration:underline;text-underline-offset:3px}
+.cr-body .cr-panel-heading>a:not(.cr-button){font-size:13px;color:var(--cr-forest);text-decoration:underline;text-underline-offset:3px}
 .cr-body .cr-muted,.cr-body .cr-panel-heading p,.cr-body .cr-detail-section p,.cr-body .cr-facts{font-size:13px;line-height:1.6}
 .cr-body .cr-stats{gap:12px;margin-bottom:20px}
 .cr-body .cr-stat{min-height:88px;padding:14px;background:#fff;border-color:var(--cr-line);border-radius:8px;box-shadow:none;gap:12px}
@@ -149,3 +149,35 @@
 @media(max-width:1180px){.cr-body .cr-main{padding:22px 20px}.cr-body .cr-topbar{padding-inline:20px}.cr-body .cr-stat{gap:10px}.cr-body .cr-overview-grid{grid-template-columns:1fr}}
 @media(max-width:900px){.cr-body .cr-overview-grid{grid-template-columns:1fr}.cr-body .cr-table{min-width:650px}}
 @media(max-width:700px){.cr-body .cr-topbar{height:64px;padding:8px 12px;gap:8px}.cr-body .cr-global-search{height:40px;min-width:0}.cr-body .cr-global-search input{font-size:13px}.cr-body .cr-main{padding:20px 14px 30px}.cr-body .cr-page-heading{gap:14px;align-items:start}.cr-body .cr-page-heading h1{font-size:28px;letter-spacing:-.6px}.cr-body .cr-page-heading p{font-size:13px}.cr-body .cr-page-heading>button,.cr-body .cr-page-heading>.cr-button{font-size:13px}.cr-body .cr-panel,.cr-body .cr-detail{padding:16px}.cr-body .cr-stat{padding:12px;min-height:88px}.cr-body .cr-stat strong{font-size:26px}.cr-body .cr-stat-icon{width:32px;height:36px}.cr-body .cr-stat>div>span{font-size:12px}.cr-body .cr-save-bar{padding:12px;gap:12px}.cr-body .cr-package-editor .cr-panel{padding:16px}.cr-body .cr-save-bar .cr-actions{gap:8px;flex:1}.cr-body .cr-save-bar .cr-actions>button{flex:1}.cr-body .cr-pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-body .cr-work-views button{width:100%}.cr-body .cr-bulk-actions button{min-height:44px}.cr-body .cr-settings-table{min-width:0}.cr-body .cr-settings-table td{font-size:12px}.cr-body .cr-settings-table .cr-person small{font-size:11px}.cr-body .cr-settings-table .cr-badge{font-size:11px}}
+
+/* Website tasks and homepage awards */
+.cr-website-manager{display:grid;gap:14px}
+.cr-website-areas,.cr-website-tools,.cr-website-views{display:flex;flex-wrap:wrap;gap:6px 8px}
+.cr-website-areas a,.cr-website-views a{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;border-radius:5px;color:var(--cr-forest);font-weight:600}
+.cr-website-areas a[aria-current],.cr-website-views a[aria-current]{background:var(--cr-forest);color:#fff}
+.cr-website-areas a:not([aria-current]):hover,.cr-website-views a:not([aria-current]):hover{background:#e9f0eb}
+.cr-website-tools{gap:4px 20px;margin-top:12px;padding-top:8px;border-top:1px solid var(--cr-line)}
+.cr-website-tools a{padding-block:8px;text-decoration:underline;text-underline-offset:3px}
+.cr-website-editor{min-width:0}
+.cr-website-navigation .cr-panel-heading,.cr-website-editor .cr-panel-heading{flex-wrap:wrap}
+.cr-website-editor .cr-panel-heading p{margin-top:4px}
+.cr-website-editor .cr-content-group{border-bottom:1px solid var(--cr-line);padding:10px 0}
+.cr-website-editor .cr-content-group summary{font-weight:600;cursor:pointer;padding-block:5px}
+.cr-website-editor .cr-content-group .cr-form-grid{margin-block:10px;gap:12px}
+.cr-awards + .cr-awards{margin-top:14px}
+.cr-award-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;align-items:end;gap:12px}
+.cr-award-form label{display:grid;gap:5px;min-width:0}
+.cr-award-form input{width:100%;min-width:0}
+.cr-award-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:14px}
+.cr-award-grid article{border:1px solid var(--cr-line);border-radius:6px;min-width:0;padding:12px}
+.cr-award-grid img{width:100%;height:130px;object-fit:contain;background:#f4f7f4}
+.cr-award-grid h3{margin:8px 0;overflow-wrap:anywhere}
+@media(max-width:700px){
+  .cr-award-form{grid-template-columns:1fr}
+  .cr-website-areas a,.cr-website-views a{padding-inline:9px}
+}
+
+.cr-body .cr-website-editor .page-workspace{grid-template-columns:minmax(0,1fr);gap:12px}
+.cr-website-editor .cms-section-picker{width:min(100%,340px);margin:0}
+.cr-website-editor .save-bar{position:static}
+.cr-website-editor label.button{color:#fff}

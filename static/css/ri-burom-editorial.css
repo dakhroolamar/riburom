@@ -906,3 +906,19 @@ body.rb-public-site.rb-studio-public .rb-about-hero { background:var(--rb-studio
   }
   .rb-studio-public .rb-about-flip-nav .rb-about-flip-button { width:44px; height:44px; border:0; font-size:1.5rem; }
 }
+
+.rb-home-awards {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(12px,3vw,32px);
+  padding:clamp(20px,4vw,40px) var(--rb-studio-gutter);
+  border-top:1px solid var(--rb-studio-line);
+}
+.rb-home-awards img {
+  width:clamp(124px,22vw,168px);
+  height:auto;
+  aspect-ratio:168/116;
+  object-fit:contain;
+}

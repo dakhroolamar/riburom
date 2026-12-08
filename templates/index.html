@@ -234,6 +234,14 @@
     <a href="{{ whatsapp_contact }}" target="_blank" rel="noopener noreferrer" class="rb-floating-cta rb-home-whatsapp{% if public.home.visibility.contact %} rb-home-whatsapp--with-form{% endif %} rb-button fixed bottom-6 right-6 z-50 px-5 py-3 font-bold">{{ public.content.whatsapp_text }}</a>
     {% endif %}
 
+    {% set awards = cms_collection_media('home_awards', false) %}
+    {% if awards %}
+    <section class="rb-home-awards" aria-label="Awards and certifications">
+        {% for award in awards %}
+        <img src="{{ award.src }}" alt="" width="168" height="116" loading="lazy" decoding="async">
+        {% endfor %}
+    </section>
+    {% endif %}
     {% include '_footer.html' %}
 </body>
 </html>

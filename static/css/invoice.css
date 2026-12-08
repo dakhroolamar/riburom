@@ -1,8 +1,79 @@
-.invoice-sheet{max-width:1000px;margin:1rem auto;padding:clamp(1rem,4vw,3rem)}
-.invoice-brand{display:flex;align-items:center;gap:1rem;color:#193e33;font-size:clamp(1rem,2vw,1.5rem);font-weight:700;border-bottom:2px solid #305848;padding-bottom:.8rem;margin-bottom:1.3rem}
-.invoice-brand img{width:64px;height:64px}.invoice-sheet h2{margin:1.6rem 0 .8rem}.invoice-sheet label{display:grid;gap:.3rem;min-width:0}
-.invoice-row,.invoice-tax{display:grid;grid-template-columns:2.8fr 1fr .8fr 1fr 1fr auto;align-items:end;gap:.6rem;margin:.8rem 0;padding:.8rem 0;border-bottom:1px solid #dce4df}
-.invoice-row textarea{min-height:42px}.invoice-row input,.invoice-tax input{width:100%}.invoice-tax{grid-template-columns:2fr 1fr auto}
-.invoice-copy{white-space:pre-line;overflow-wrap:anywhere}.invoice-summary{margin:1.5rem 0 1.5rem auto;max-width:340px}.invoice-summary p{display:flex;justify-content:space-between}.invoice-signature{text-align:right;margin-top:3rem}.invoice-links{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
-@media(max-width:900px){.invoice-row,.invoice-tax{grid-template-columns:repeat(2,minmax(0,1fr))}.invoice-row label:first-child{grid-column:1/-1}}
-@media print{.cr-sidebar,.cr-topbar,.invoice-links,.cr-notice,.cr-skip,.cr-menu-button{display:none!important}.cr-shell,.cr-workspace,.cr-main{display:block!important;padding:0!important;margin:0!important}.invoice-sheet{border:0;box-shadow:none}.cr-table-wrap{overflow:visible}.cr-table{min-width:0!important}.invoice-signature{break-inside:avoid}}
+.invoice-heading a:not(.cr-button),.invoice-links a:not(.cr-button){
+  color:var(--cr-forest);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.invoice-heading h1{margin-top:5px}
+.invoice-sheet{max-width:1120px;margin:16px auto}
+.invoice-editor{display:grid;gap:14px}
+.invoice-editor [hidden]{display:none!important}
+.invoice-sheet h2{font-size:17px;margin:0 0 12px}
+.invoice-sheet label{display:grid;gap:5px;min-width:0}
+.invoice-sheet label + label,.invoice-editor .cr-panel>strong + label{margin-top:8px}
+.invoice-sheet .cr-form-grid label,.invoice-row label{margin:0}
+.invoice-editor section>strong{display:block}
+.invoice-editor section>label,.invoice-editor section>.cr-form-grid{margin-top:8px}
+.invoice-parties,.invoice-totals-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.invoice-row,.invoice-tax{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.85fr) auto;
+  align-items:end;
+  gap:10px;
+  padding:10px 0 14px;
+  margin-bottom:8px;
+  border:0;
+  border-bottom:1px solid var(--cr-line);
+}
+.invoice-row .invoice-description{grid-column:1/-1}
+.invoice-row input,.invoice-tax input{width:100%}
+.invoice-line-value{display:grid;gap:5px;min-width:0}
+.invoice-line-value output{display:flex;align-items:center;min-height:44px;font-weight:650;overflow-wrap:anywhere}
+.invoice-tax{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto}
+.invoice-terms{margin-top:12px}
+.invoice-terms summary{cursor:pointer;font-weight:650;padding:4px 0}
+.invoice-terms .cr-form-grid{margin-top:10px}
+.invoice-totals-panel .cr-muted{margin-top:10px}
+.invoice-summary{margin:0;min-width:0;font-variant-numeric:tabular-nums}
+.invoice-summary div{display:flex;justify-content:space-between;gap:16px;padding:5px 0}
+.invoice-summary dd{margin:0;text-align:right;white-space:nowrap}
+.invoice-summary .invoice-total{border-top:1px solid var(--cr-line);margin-top:6px;padding-top:9px;color:var(--cr-forest);font-size:16px;font-weight:700}
+.invoice-editor .cr-form-actions{margin-top:0}
+.invoice-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.invoice-links a:first-child{margin-right:auto}
+.invoice-document{padding:clamp(16px,4vw,38px)}
+.invoice-document-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:14px;border-bottom:2px solid var(--cr-forest);padding-bottom:14px;margin-bottom:18px}
+.invoice-brand{display:flex;align-items:center;gap:10px;color:var(--cr-forest);font-size:clamp(14px,2vw,19px)}
+.invoice-brand img{width:56px;height:56px;object-fit:contain}
+.invoice-document h1{font-size:clamp(20px,2.6vw,28px);line-height:1.2;margin-bottom:6px}
+.invoice-meta{margin:0}
+.invoice-meta div{display:flex;flex-wrap:wrap;gap:4px 10px}
+.invoice-meta dt,.invoice-supply dt{font-weight:650}
+.invoice-meta dd{margin:0}
+.invoice-supply{display:flex;flex-wrap:wrap;gap:12px 24px;margin:15px 0}
+.invoice-table{margin-top:16px}
+.cr-body .invoice-table .cr-table{min-width:0}
+.invoice-table :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.invoice-table :is(th,td):not(:first-child){white-space:nowrap}
+.invoice-document>.invoice-summary{max-width:360px;margin:15px 0 24px auto}
+.invoice-copy{white-space:pre-line;overflow-wrap:anywhere}
+.invoice-signature{text-align:right;margin-top:42px}
+@media(max-width:700px){
+  .invoice-parties,.invoice-totals-panel,.invoice-document-head{grid-template-columns:1fr}
+  .invoice-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .invoice-row [data-remove]{justify-self:start}
+  .invoice-links a:first-child{flex-basis:100%;margin-right:0}
+  .cr-body .invoice-table .cr-table{min-width:480px}
+}
+@page{size:A4;margin:15mm}
+@media print{
+  .cr-sidebar,.cr-topbar,.invoice-links,.cr-notice,.cr-skip,.cr-menu-button{display:none!important}
+  .cr-shell,.cr-workspace,.cr-main{display:block!important;padding:0!important;margin:0!important}
+  .invoice-document{border:0;box-shadow:none;margin:0;padding:0;font-size:10pt}
+  .invoice-parties{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .invoice-document-head{grid-template-columns:minmax(0,1fr) auto}
+  .invoice-document h1{font-size:19pt}
+  .invoice-table{overflow:visible}
+  .cr-body .invoice-table .cr-table{min-width:0!important}
+  .invoice-table :is(th,td){white-space:normal!important}
+  .invoice-table tr,.invoice-signature,.invoice-summary{break-inside:avoid}
+}

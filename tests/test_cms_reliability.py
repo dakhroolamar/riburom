@@ -137,7 +137,7 @@ class CmsReliabilityTests(unittest.TestCase):
         cfg = get_public_config(self.settings)
         self.assertEqual(cfg['content']['hero_title'], 'Rebased draft title')
         self.assertNotEqual(cfg['theme'].get('sections', {}).get('hero', {}).get('background_color'), '#123456')
-        editor = self.client.get('/workspace/control/website').data
+        editor = self.client.get('/workspace/control/website?view=content').data
         self.assertIn(b'Rebased draft title', editor)
         from control_room_models import WebsiteRevision
         backup = WebsiteRevision.query.filter_by(is_backup=True).order_by(WebsiteRevision.id.desc()).first()

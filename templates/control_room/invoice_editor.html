@@ -1,31 +1,98 @@
 {% extends 'control_room/base.html' %}
 {% from 'control_room/macros.html' import field, csrf with context %}
-{% macro area(key) %}<label>{{ fields[key] }}<textarea name="{{ key }}" maxlength="3000">{{ data.get(key,'') }}</textarea></label>{% endmacro %}
+{% macro area(key, rows=3) %}<label>{{ fields[key] }}<textarea name="{{ key }}" maxlength="3000" rows="{{ rows }}">{{ data.get(key,'') }}</textarea></label>{% endmacro %}
 {% macro item(row) %}
-<div class="invoice-row" data-row>
-  <label>Description<textarea name="item" maxlength="10000" required>{{ row.description }}</textarea></label>
-  {{ field('code','HSN / SAC',row.code) }}{{ field('qty','Quantity',row.qty,'number',true) }}
-  {{ field('rate','Unit rate (₹)',row.rate,'number',true) }}{{ field('gst','GST rate (%)',row.gst,'number',true) }}
-  <button type="button" class="secondary small" data-remove>Remove item</button>
-</div>{% endmacro %}
-{% macro tax(row) %}<div class="invoice-tax" data-row>{{ field('tax_name','Tax name',row.name,'text',true) }}{{ field('tax_rate','Rate (%)',row.pct,'number',true) }}<button type="button" class="secondary small" data-remove>Remove tax</button></div>{% endmacro %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/invoice.css') }}">{% endblock %}
+<fieldset class="invoice-row" data-row>
+  <label class="invoice-description">Description<textarea name="item" maxlength="10000" rows="2" required>{{ row.description }}</textarea></label>
+  <label>HSN / SAC<input name="code" value="{{ row.code }}" inputmode="numeric" maxlength="8" data-requires-tax-document></label>
+  <label>Quantity<input name="qty" type="number" min="0.01" max="9999999999.99" step="0.01" value="{{ row.qty }}" required></label>
+  <label>Unit rate (INR)<input name="rate" type="number" min="0" max="9999999999.99" step="0.01" value="{{ row.rate }}" required></label>
+  <label data-gst-only>GST rate (%)<input name="gst" type="number" min="0" max="100" step="0.01" value="{{ row.gst }}" required></label>
+  <div class="invoice-line-value"><span>Line value</span><output data-line-amount></output></div>
+  <button type="button" class="secondary small" data-remove aria-label="Remove item">Remove</button>
+</fieldset>
+{% endmacro %}
+{% macro tax(row) %}
+<div class="invoice-tax" data-row>
+  {{ field('tax_name','Tax name',row.name,'text',true) }}
+  <label>Rate (%)<input name="tax_rate" type="number" min="0" max="100" step="0.01" value="{{ row.pct }}" required></label>
+  <button type="button" class="secondary small" data-remove>Remove tax</button>
+</div>
+{% endmacro %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/invoice.css') }}?v=2">{% endblock %}
 {% block content %}
-<a href="{{ url_for('control_room',section='billing') }}">← Billing & Invoices</a><h1>{{ title }}</h1>
-<form method="post" class="invoice-sheet cr-panel">{{ csrf() }}
-{% if invoice %}<input type="hidden" name="version" value="{{ invoice.version }}">{% endif %}
-<header class="invoice-brand"><img src="{{ url_for('static',filename='control-room/ri-burom-mark.png') }}" alt="">RI BUROM TOURS &amp; TRAVELS</header>
-<div class="cr-form-grid">{{ area('supplier') }}{{ field('supplier_gstin',fields.supplier_gstin,data.supplier_gstin) }}
-{{ field('issued','Issue date',data.issued,'date',true) }}{{ field('due_date','Due date',invoice.due_date if invoice else '', 'date',true) }}</div>
-<h2>Billed to</h2><div class="cr-form-grid">{{ field('customer','Customer or organisation',invoice.customer if invoice else '', 'text',true) }}{{ area('recipient') }}
-{{ field('recipient_gstin',fields.recipient_gstin,data.recipient_gstin) }}{{ field('place',fields.place,data.place) }}</div>
-<h2>Items and taxes</h2><div class="cr-form-grid"><label>GST treatment<select name="mode">{% for mode in modes %}<option {% if mode==data.mode %}selected{% endif %}>{{ mode }}</option>{% endfor %}</select></label>
-<label>Reverse charge<select name="reverse">{% for v in ['No','Yes'] %}<option {% if v==data.reverse %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label></div>
-<div id="lines">{% for line in data.lines %}{{ item(line) }}{% endfor %}</div><button type="button" class="secondary" data-add="lines">+ Add item</button>
-<h3>Additional taxes</h3><p>Each rate applies to the item subtotal.</p><div id="taxes">{% for t in data.taxes %}{{ tax(t) }}{% endfor %}</div><button type="button" class="secondary" data-add="taxes">+ Add tax</button>
-<h2>Payment and terms</h2><div class="cr-form-grid">{{ area('payment') }}{{ area('terms') }}</div>
-<div class="cr-form-actions"><button>Save and review invoice</button></div>
-<template id="lines-template">{{ item(dict(description='',code='',qty='1',rate='',gst='0')) }}</template>
-<template id="taxes-template">{{ tax(dict(name='',pct='')) }}</template>
-</form>{% endblock %}
-{% block scripts %}<script defer src="{{ url_for('static',filename='js/invoice.js') }}"></script>{% endblock %}
+<div class="cr-page-heading invoice-heading">
+  <div><a href="{{ url_for('control_room',section='billing') }}">Billing &amp; Invoices</a><h1>{{ title }}</h1></div>
+  {% if invoice %}<a class="cr-button secondary" href="{{ url_for('control_invoice',invoice_id=invoice.id) }}">View invoice</a>{% endif %}
+</div>
+<form method="post" class="invoice-sheet invoice-editor" data-dirty-form>
+  {{ csrf() }}
+  {% if invoice %}<input type="hidden" name="version" value="{{ invoice.version }}">{% endif %}
+  <section class="cr-panel" aria-labelledby="invoice-details">
+    <h2 id="invoice-details">Invoice details</h2>
+    <div class="cr-form-grid">
+      <label>Document type<select name="mode">{% for mode in modes %}<option value="{{ mode }}" {% if mode==data.mode %}selected{% endif %}>{% if mode=='No GST' %}Invoice (no GST){% elif mode in gst_modes %}Tax invoice ({{ mode }}){% else %}{{ mode }}{% endif %}</option>{% endfor %}</select></label>
+      <label data-gst-only>Reverse charge<select name="reverse">{% for v in ['No','Yes'] %}<option {% if v==data.reverse %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+      {{ field('issued','Issue date',data.issued,'date',true) }}{{ field('due_date','Due date',invoice.due_date if invoice else '', 'date',true) }}
+    </div>
+  </section>
+  <div class="invoice-parties">
+    <section class="cr-panel" aria-labelledby="invoice-supplier">
+      <h2 id="invoice-supplier">Supplier</h2>
+      <strong>RI BUROM TOURS &amp; TRAVELS</strong>
+      {{ area('supplier') }}
+      <label data-tax-document>Supplier GSTIN<input name="supplier_gstin" value="{{ data.get('supplier_gstin','') }}" maxlength="15" data-requires-tax-document></label>
+    </section>
+    <section class="cr-panel" aria-labelledby="invoice-recipient">
+      <h2 id="invoice-recipient">Bill to</h2>
+      {{ field('customer','Customer or organisation',invoice.customer if invoice else '', 'text',true) }}
+      {{ area('recipient') }}
+      <label data-tax-document>Recipient GSTIN / UIN<input name="recipient_gstin" value="{{ data.get('recipient_gstin','') }}" maxlength="15"></label>
+      <div class="cr-form-grid" data-gst-only>
+        <label>Place of supply<input name="place" value="{{ data.get('place','') }}" data-requires-gst></label>
+        <label>State code<input name="state_code" value="{{ data.get('state_code','') }}" maxlength="2" pattern="[0-9]{2}" inputmode="numeric" data-requires-gst></label>
+        <div class="full">{{ area('delivery',2) }}</div>
+      </div>
+    </section>
+  </div>
+  <section class="cr-panel" aria-labelledby="invoice-items">
+    <h2 id="invoice-items">Items</h2>
+    <div id="lines">{% for line in data.lines %}{{ item(line) }}{% endfor %}</div>
+    <button type="button" class="secondary" data-add="lines">Add item</button>
+    {% if data.taxes %}
+    <details class="invoice-terms"><summary>Additional taxes on this invoice</summary><div id="taxes">{% for row in data.taxes %}{{ tax(row) }}{% endfor %}</div><button type="button" class="secondary" data-add="taxes">Add tax</button></details>
+    {% endif %}
+  </section>
+  <section class="cr-panel invoice-totals-panel" aria-labelledby="invoice-totals">
+    <div>
+      <h2 id="invoice-totals">Discount</h2>
+      <div class="cr-form-grid">
+        <label>Discount type<select name="discount_kind">
+          <option value="">None</option>
+          <option value="percent" {% if data.get('discount_kind')=='percent' %}selected{% endif %}>Percentage</option>
+          <option value="amount" {% if data.get('discount_kind')=='amount' %}selected{% endif %}>Fixed amount (INR)</option>
+        </select></label>
+        <label data-discount-value>Discount value<input name="discount_value" type="number" min="0" step="0.01" value="{{ data.get('discount_value','') }}"></label>
+      </div>
+      <p class="cr-muted">The discount is deducted before GST.</p>
+    </div>
+    <dl class="invoice-summary" aria-live="polite">
+      <div><dt>Subtotal</dt><dd data-totals="subtotal"></dd></div>
+      <div><dt>Discount</dt><dd data-totals="discount"></dd></div>
+      <div><dt>Value after discount</dt><dd data-totals="taxable"></dd></div>
+      <div><dt>GST charged</dt><dd data-totals="gst"></dd></div>
+      {% if data.taxes %}<div><dt>Additional taxes</dt><dd data-totals="additional"></dd></div>{% endif %}
+      <div class="invoice-total"><dt>Total payable</dt><dd data-totals="total"></dd></div>
+    </dl>
+  </section>
+  <section class="cr-panel">
+    <details class="invoice-terms" {% if data.payment or data.terms %}open{% endif %}>
+      <summary>Payment instructions and terms</summary><div class="cr-form-grid">{{ area('payment') }}{{ area('terms') }}</div>
+    </details>
+  </section>
+  <div class="cr-form-actions"><button type="submit">Save and review invoice</button></div>
+  <template id="lines-template">{{ item(dict(description='',code='',qty='1',rate='',gst='0')) }}</template>
+  <template id="taxes-template">{{ tax(dict(name='',pct='')) }}</template>
+</form>
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static',filename='js/invoice.js') }}?v=2"></script>{% endblock %}

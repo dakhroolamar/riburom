@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 from flask import has_request_context, abort, jsonify, render_template, request, g
 from PIL import Image, UnidentifiedImageError
+from werkzeug.exceptions import HTTPException
 from sqlalchemy.orm import joinedload, load_only
 from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy import String, cast, or_, literal, select
@@ -24,6 +25,7 @@ HOME = [('hero', 'Hero'), ('home_gallery', 'Gallery'),
         ('home_about_gallery', 'About RI BUROM'), ('home_tours', 'Signature Experiences'),
         ('home_why', 'Why RI BUROM'), ('home_blog', 'Blog / Stories'),
         ('home_contact', 'Enquiry'), ('footer_partners', 'Footer')]
+AWARDS_COLLECTION = 'home_awards'
 MAX_BYTES = 12 * 1024 * 1024
 CONTENT = {
     'hero': ['hero_eyebrow', 'hero_title', 'hero_subtitle', 'hero_primary_button', 'hero_secondary_button'],
@@ -37,6 +39,21 @@ CONTENT = {
     'contact': ['travel_enquiry_title', 'travel_enquiry_intro', 'form_submit'],
     'footer_partners': ['footer_explore', 'footer_contact', 'footer_qr', 'footer_instagram_button'],
 }
+
+
+def read_cms_image(file):
+    if not file or not file.filename:
+        raise ValueError('Choose an image.')
+    raw = file.stream.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        abort(413, 'Each photograph must be 12 MB or smaller.')
+    with Image.open(io.BytesIO(raw)) as image:
+        width, height = image.size
+        if width * height > 40_000_000 or min(width, height) < 16:
+            raise ValueError('Use an image between 16 pixels and 40 megapixels.')
+        image.verify()
+    file.stream.seek(0)
+    return width, height, len(raw)
 
 
 def legacy_paths(key):
@@ -105,9 +122,9 @@ def public_collections(keys):
 
 def collection_media(key, legacy=True, collections=None):
     if collections is None:
-        if has_request_context() and request.endpoint == 'home' and key in ('hero', 'footer_partners'):
+        if has_request_context() and request.endpoint == 'home' and key in ('hero', 'footer_partners', AWARDS_COLLECTION):
             if 'home_media_collections' not in g:
-                g.home_media_collections = public_collections(('hero', 'footer_partners'))
+                g.home_media_collections = public_collections(('hero', 'footer_partners', AWARDS_COLLECTION))
             collections = g.home_media_collections
         else:
             collections = public_collections([key])
@@ -303,21 +320,13 @@ def register_cms_pages(app):
                                  created_at=a.created_at.isoformat(), usage=usage[a.id]) for a in rows]
             return jsonify(dict(items=items, **pagination) if pagination else items)
         file = request.files.get('image')
-        if not file or not file.filename:
-            abort(400, 'Choose an image.')
-        raw = file.stream.read(MAX_BYTES + 1)
-        if len(raw) > MAX_BYTES:
-            abort(413, 'Each photograph must be 12 MB or smaller.')
         try:
-            with Image.open(io.BytesIO(raw)) as image:
-                width, height = image.size
-                if width * height > 40_000_000 or min(width, height) < 16:
-                    raise ValueError('Use an image between 16 pixels and 40 megapixels.')
-                image.verify()
-            file.stream.seek(0)
+            width, height, byte_size = read_cms_image(file)
             path = save_image(file)
         except (ValueError, UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
             abort(400, str(exc))
+        except HTTPException:
+            raise
         except Exception as exc:
             app.logger.exception('CMS image storage failed')
             response = jsonify(error='Upload failed. Your existing images are unchanged. Try again.')
@@ -351,7 +360,7 @@ def register_cms_pages(app):
                         key for key, matched in hints.items() if matched
                     ) or 'unclassified-provider-403'
             return response
-        asset = MediaAsset(path=path, title=file.filename[:240], width=width, height=height, byte_size=len(raw))
+        asset = MediaAsset(path=path, title=file.filename[:240], width=width, height=height, byte_size=byte_size)
         db.session.add(asset)
         add_audit('uploaded', 'cms_media', None, asset.title)
         db.session.commit()

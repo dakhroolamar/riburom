@@ -1,0 +1,25 @@
+<section class="cr-panel cr-awards">
+  <div class="cr-panel-heading"><h2>Add an image</h2><a href="{{ url_for('home') }}#footer" target="_blank" rel="noopener">View homepage</a></div>
+  <form class="cr-award-form" method="post" enctype="multipart/form-data" action="{{ url_for('control_award_upload') }}">
+    {{ csrf() }}
+    <label>Title (CMS only)<input name="title" maxlength="240" required></label>
+    <label>Image<input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label>
+    <button type="submit">{{ icon('plus') }} Upload image</button>
+  </form>
+</section>
+<section class="cr-panel cr-awards">
+  <div class="cr-panel-heading"><h2>On the homepage</h2></div>
+  {% if awards %}
+  <div class="cr-award-grid">
+    {% for award in awards %}
+    <article>
+      <img src="{{ award.asset.path|imgsrc }}" alt="" width="180" height="130" loading="lazy">
+      <h3>{{ award.asset.title }}</h3>
+      <form method="post" action="{{ url_for('control_award_remove',item_id=award.id) }}" data-confirm="Remove this image from the homepage?">
+        {{ csrf() }}<button type="submit" class="secondary small">Remove from homepage</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p>No awards or certifications have been uploaded.</p>{% endif %}
+</section>

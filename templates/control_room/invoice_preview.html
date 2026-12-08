@@ -1,16 +1,57 @@
 {% extends 'control_room/base.html' %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/invoice.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/invoice.css') }}?v=2">{% endblock %}
 {% block content %}
-<nav class="invoice-links"><a href="{{ url_for('control_room',section='billing') }}">← Billing & Invoices</a>
-<a href="{{ url_for('control_invoice',invoice_id=invoice.id,edit=1) }}">Edit invoice</a>
-<a class="cr-button" href="{{ url_for('control_invoice',invoice_id=invoice.id,format='docx') }}">Export Word</a><button class="secondary" data-print>Print / Save PDF</button></nav>
-<article class="invoice-sheet cr-panel"><header class="invoice-brand"><img src="{{ url_for('static',filename='control-room/ri-burom-mark.png') }}" alt="">RI BUROM TOURS &amp; TRAVELS</header>
-<p class="invoice-copy">{{ data.supplier }}</p>{% if data.supplier_gstin %}<p>Supplier GSTIN · {{ data.supplier_gstin }}</p>{% endif %}
-<h1>{{ title }}</h1><p>Issued {{ data.issued }} · Due {{ invoice.due_date }} · {{ invoice.status.title() }}</p>
-<h2>Billed to</h2><strong>{{ invoice.customer }}</strong><p class="invoice-copy">{{ data.recipient }}</p>{% if data.recipient_gstin %}<p>Recipient GSTIN · {{ data.recipient_gstin }}</p>{% endif %}
-{% if data.place %}<p>Place of supply · {{ data.place }}</p>{% endif %}<p>Reverse charge · {{ data.reverse }}</p>
-<div class="cr-table-wrap"><table class="cr-table"><thead><tr><th>Description / SAC</th><th>Qty</th><th>Rate (₹)</th><th>GST %</th><th>Value (₹)</th></tr></thead><tbody>
-{% for line in data.lines %}<tr><td class="invoice-copy">{{ line.description }}{% if line.code %}<br>{{ line.code }}{% endif %}</td><td>{{ line.qty }}</td><td>{{ line.rate }}</td><td>{{ line.gst if data.mode!='No GST' else '0' }}</td><td>{{ '{:,.2f}'.format(amounts.amounts[loop.index0]) }}</td></tr>{% endfor %}
-</tbody></table></div><div class="invoice-summary">{% for label,value in [('Subtotal', amounts.subtotal)] + amounts.taxes + [('Invoice total', amounts.total)] %}<p><strong>{{ label }}</strong> ₹ {{ '{:,.2f}'.format(value) }}</p>{% endfor %}</div>
-{% for key,label in [('payment','Payment instructions'),('terms','Terms and conditions')] %}{% if data.get(key) %}<h2>{{ label }}</h2><p class="invoice-copy">{{ data[key] }}</p>{% endif %}{% endfor %}
-<p class="invoice-signature">Authorised signature and seal</p></article>{% endblock %}
+<nav class="invoice-links" aria-label="Invoice actions">
+  <a href="{{ url_for('control_room',section='billing') }}">Billing &amp; Invoices</a>
+  <a class="cr-button secondary" href="{{ url_for('control_invoice',invoice_id=invoice.id,edit=1) }}">Edit invoice</a>
+  <a class="cr-button secondary" href="{{ url_for('control_invoice',invoice_id=invoice.id,format='docx') }}">Export Word</a>
+  <button type="button" data-print>Print / Save PDF</button>
+</nav>
+<article class="invoice-sheet invoice-document cr-panel">
+  <header class="invoice-document-head">
+    <div class="invoice-brand"><img src="{{ url_for('static',filename='control-room/ri-burom-mark.png') }}" alt=""><strong>RI BUROM TOURS &amp; TRAVELS</strong></div>
+    <div>
+      <h1>{{ title }}</h1>
+      <dl class="invoice-meta">
+        <div><dt>Issue date</dt><dd>{{ data.issued }}</dd></div>
+        <div><dt>Due date</dt><dd>{{ invoice.due_date }}</dd></div>
+        <div><dt>Status</dt><dd>{{ invoice.status.title() }}</dd></div>
+      </dl>
+    </div>
+  </header>
+  <div class="invoice-parties">
+    <section>
+      <h2>Supplier</h2>
+      <p class="invoice-copy">{{ data.supplier }}</p>
+      {% if data.supplier_gstin %}<p><strong>GSTIN</strong> {{ data.supplier_gstin }}</p>{% endif %}
+    </section>
+    <section>
+      <h2>Bill to</h2>
+      <strong>{{ invoice.customer }}</strong><p class="invoice-copy">{{ data.recipient }}</p>
+      {% if data.recipient_gstin %}<p><strong>GSTIN / UIN</strong> {{ data.recipient_gstin }}</p>{% endif %}
+      {% if data.delivery %}<p class="invoice-copy"><strong>Delivery address</strong> {{ data.delivery }}</p>{% endif %}
+    </section>
+  </div>
+  {% if data.place or has_gst %}
+  <dl class="invoice-meta invoice-supply">
+    {% if data.place %}<div><dt>Place of supply</dt><dd>{{ data.place }}{% if data.state_code %} ({{ data.state_code }}){% endif %}</dd></div>{% endif %}
+    {% if has_gst %}<div><dt>Reverse charge</dt><dd>{{ data.reverse }}</dd></div>{% endif %}
+  </dl>
+  {% endif %}
+  <div class="cr-table-wrap invoice-table">
+    <table class="cr-table">
+      <thead><tr><th scope="col">Description</th><th scope="col">HSN / SAC</th><th scope="col">Qty</th><th scope="col">Rate (INR)</th>{% if has_gst %}<th scope="col">GST %</th>{% endif %}<th scope="col">{{ 'Taxable value' if has_gst else 'Value' }} (INR)</th></tr></thead>
+      <tbody>
+        {% for line in data.lines %}
+        <tr><td class="invoice-copy">{{ line.description }}</td><td>{{ line.code or '' }}</td><td>{{ line.qty }}</td><td>{{ format_inr(line.rate) }}</td>{% if has_gst %}<td>{{ line.gst }}</td>{% endif %}<td>{{ format_inr(amounts.amounts[loop.index0]) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <dl class="invoice-summary">
+    {% for label,value in amounts.summary %}<div {% if loop.last %}class="invoice-total"{% endif %}><dt>{{ label }}</dt><dd>INR {{ format_inr(value) }}</dd></div>{% endfor %}
+  </dl>
+  {% for key,label in [('payment','Payment instructions'),('terms','Terms and conditions')] %}{% if data.get(key) %}<h2>{{ label }}</h2><p class="invoice-copy">{{ data[key] }}</p>{% endif %}{% endfor %}
+  <p class="invoice-signature">Authorised signature and seal</p>
+</article>
+{% endblock %}

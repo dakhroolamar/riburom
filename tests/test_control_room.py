@@ -488,24 +488,35 @@ class ControlRoomTests(unittest.TestCase):
         self.assertEqual(self.client.get(url).status_code, 200)
         form = dict(customer='Traveller', issued='2026-11-18', due_date='2026-12-02',
                     supplier='Office address', recipient='Customer address', mode='CGST + SGST',
-                    reverse='No', item=['Cab', 'Guide'], code=['', ''], qty=['2', '1'],
-                    rate=['100', '300'], gst=['5', '18'], tax_name=['Local tax'], tax_rate=['2'])
+                    supplier_gstin='17ABCDE1234F1Z1', place='Meghalaya', state_code='17',
+                    reverse='No', item=['Cab', 'Guide'], code=['9964', '9985'], qty=['2', '1'],
+                    rate=['100', '300'], gst=['5', '18'], tax_name=['Local tax'], tax_rate=['2'],
+                    discount_kind='percent', discount_value='10')
         response = self.client.post(url, data=form)
         self.assertEqual(response.status_code, 302)
         view = response.location
         invoice = Invoice.query.order_by(Invoice.id.desc()).first()
-        self.assertEqual(str(invoice.amount), '574.00')
-        self.assertIn(b'574.00', self.client.get(view).data)
+        self.assertEqual(str(invoice.amount), '516.60')
+        preview = self.client.get(view).data
+        self.assertIn(b'Tax invoice RB-I-', preview)
+        self.assertIn(b'Discount (10%)', preview)
+        self.assertIn(b'516.60', preview)
         self.assertIn(b'Customer address', self.client.get(view+'?edit=1').data)
         docx = self.client.get(view+'?format=docx')
         doc = Document(io.BytesIO(docx.data))
         self.assertEqual(doc.tables[0].rows[1].cells[0].text, 'Cab')
+        self.assertEqual(doc.tables[0].rows[1].cells[-1].text, '180.00')
+        self.assertIn('Total payable     INR 516.60', [p.text for p in doc.paragraphs])
         self.assertIn('Office address', [p.text for p in doc.paragraphs])
         with ZipFile(io.BytesIO(docx.data)) as package:
             self.assertIn(b'sdtContentLocked', package.read('word/header1.xml'))
             self.assertNotIn(b'sdtContentLocked', package.read('word/document.xml'))
-        form.update(customer='Updated guest', mode='IGST', version=str(invoice.version))
+        form.update(customer='Updated guest', mode='IGST', version=str(invoice.version),
+                    discount_kind='amount', discount_value='25')
+        self.assertEqual(self.client.post(url, data={**form, 'discount_value': '501'}).status_code, 400)
+        self.assertEqual(self.client.post(url, data={**form, 'supplier_gstin': ''}).status_code, 400)
         self.assertEqual(self.client.post(view, data=form).status_code, 302)
+        self.assertIn(b'545.30', self.client.get(view).data)
         self.assertEqual(self.client.post(view, data=form).status_code, 409)
         self.assertIn(b'Updated guest', self.client.get(view).data)
 
@@ -652,6 +663,50 @@ class ControlRoomTests(unittest.TestCase):
         response=self.client.get('/workspace/control/media/assets?q=Search%20asset%200')
         self.assertEqual(response.status_code,200)
         self.assertEqual([item['title'] for item in response.json['items']],['Search asset 0'])
+
+    def test_award_upload_uses_a_cms_only_title_and_is_homepage_only(self):
+        from unittest.mock import patch
+
+        from PIL import Image
+        from cms_media_models import MediaAsset, MediaCollection
+        from cms_pages import AWARDS_COLLECTION
+        from models import User
+
+        image = io.BytesIO()
+        Image.new('RGB', (48, 48)).save(image, 'PNG')
+        image.seek(0)
+        url = '/workspace/control/awards'
+        title = 'Internal recognition title'
+        path = 'uploads/award-regression-fixture.png'
+
+        def clean_up():
+            collection = MediaCollection.query.filter_by(key=AWARDS_COLLECTION).first()
+            if collection and not collection.items:
+                self.db.session.delete(collection)
+            asset = MediaAsset.query.filter_by(path=path).first()
+            if asset:
+                self.db.session.delete(asset)
+            self.db.session.commit()
+
+        self.addCleanup(clean_up)
+        with patch('storage.save_image', return_value=path):
+            self.assertEqual(self.client.post(url, data={'title': title, 'image': (image, 'award.png')}).status_code, 302)
+        self.assertIn(title.encode(), self.client.get(url).data)
+        homepage = self.client.get('/').data
+        self.assertIn(path.encode(), homepage)
+        self.assertNotIn(title.encode(), homepage)
+        self.assertNotIn(path.encode(), self.client.get('/all_tours').data)
+        collection = MediaCollection.query.filter_by(key=AWARDS_COLLECTION).one()
+        remove = f'{url}/{collection.items[0].id}/remove'
+        viewer = User(username='awards-viewer', full_name='Viewer', password_hash='disabled',
+                      role='content_manager', permissions_json='["manage_about"]')
+        self.db.session.add(viewer)
+        self.db.session.commit()
+        self.login(viewer)
+        self.assertEqual(self.client.post(remove).status_code, 403)
+        self.login(self.owner)
+        self.assertEqual(self.client.post(remove).status_code, 302)
+        self.assertNotIn(path.encode(), self.client.get('/').data)
 
     def test_website_embeds_media_without_loading_public_preview(self):
         response = self.client.get('/workspace/control/website')
