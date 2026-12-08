@@ -32,17 +32,11 @@ class MarketplaceAppearanceTests(unittest.TestCase):
             pass
 
     def test_marketplace_design_routes_are_retired(self):
-        from models import User
-
-        owner = User(username='marketplace-design-owner', full_name='Owner',
-                     password_hash='disabled', role='owner')
-        self.db.session.add(owner)
-        self.db.session.commit()
-        with self.client.session_transaction() as session:
-            session['user_id'] = owner.id
-            session['session_version'] = owner.session_version
+        routes = {rule.rule for rule in self.app.url_map.iter_rules()}
         for path in ('/workspace/cms/marketplace-appearance', '/workspace/marketplace/appearance'):
             with self.subTest(path=path):
+                self.assertNotIn(path, routes)
+                self.assertNotIn(path + '/save', routes)
                 self.assertEqual(self.client.get(path).status_code, 404)
                 self.assertEqual(self.client.post(path + '/save', data={'heading_color': '#eeccaa'}).status_code, 404)
 
@@ -50,6 +44,16 @@ class MarketplaceAppearanceTests(unittest.TestCase):
         from app import get_site_settings
 
         settings = get_site_settings()
+        initial = {field: getattr(settings, field) for field in (
+            'body_font', 'heading_font', 'heading_text_color', 'public_config_json',
+        )}
+
+        def restore_settings():
+            for field, value in initial.items():
+                setattr(settings, field, value)
+            self.db.session.commit()
+
+        self.addCleanup(restore_settings)
         settings.body_font = 'poppins'
         settings.heading_font = 'montserrat'
         settings.heading_text_color = '#eeccaa'

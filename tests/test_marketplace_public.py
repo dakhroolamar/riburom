@@ -151,7 +151,7 @@ class MarketplacePublicTests(unittest.TestCase):
         self.assertIn(b'id="marketplace-category"', response.data)
         self.assertIn(b'id="marketplace-view-providers"', response.data)
         self.assertIn(b'id="marketplace-view-services"', response.data)
-        self.assertIn(b'Browse individual services', response.data)
+        self.assertIn(b'Local services', response.data)
 
     def test_public_marketplace_service_selection_includes_gallery(self):
         self._seed()
@@ -183,7 +183,7 @@ class MarketplacePublicTests(unittest.TestCase):
         self.assertIn(b'name="service_ids"', response.data)
         self.assertIn(b'Public Service', response.data)
         self.assertIn(b'Anything else we should know?', response.data)
-        self.assertIn(b'Independent marketplace enquiry', response.data)
+        self.assertIn(b'Contact details', response.data)
         self.assertNotIn(b'Request this service', response.data)
         self.assertNotIn(b'Plan Your Journey', response.data)
         self.assertIn(b'action="/marketplace/inquiries"', response.data)
