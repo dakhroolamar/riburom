@@ -20,14 +20,13 @@
         </a>
 
         <div class="rb-nav-links">
-            <a href="/" class="rb-nav-link">{{ public.content.nav_home }}</a>
-            <a href="/all_tours" class="rb-nav-link">{{ public.content.nav_tours }}</a>
-            <a href="/marketplace" class="rb-nav-link">Marketplace</a>
-            <a href="/stories" class="rb-nav-link">Stories</a>
-            <a href="/about" class="rb-nav-link">{{ public.content.nav_about }}</a>
-            <a href="/#contact" class="rb-nav-link">{{ public.content.nav_contact }}</a>
-            {% if public.theme.show_login_button %}
-            <a href="/admin/login" class="rb-nav-login" aria-label="Login to RI BUROM Control Room">{{ public.content.nav_login }}</a>
+            <a href="/" class="rb-nav-link"{% if request.path == '/' %} aria-current="page"{% endif %}>{{ public.content.nav_home }}</a>
+            <a href="/all_tours" class="rb-nav-link"{% if request.path == '/all_tours' %} aria-current="page"{% endif %}>{{ public.content.nav_tours }}</a>
+            <a href="/marketplace" class="rb-nav-link"{% if request.path == '/marketplace' %} aria-current="page"{% endif %}>Marketplace</a>
+            <a href="/stories" class="rb-nav-link"{% if request.path == '/stories' %} aria-current="page"{% endif %}>Stories</a>
+            <a href="/about" class="rb-nav-link"{% if request.path == '/about' %} aria-current="page"{% endif %}>{{ public.content.nav_about }}</a>
+            {% if public.home.visibility.contact %}
+            <a href="/#contact" class="rb-nav-link rb-nav-contact">{{ public.content.nav_contact }}</a>
             {% endif %}
         </div>
 
@@ -43,9 +42,8 @@
         <a href="/marketplace">Marketplace</a>
         <a href="/stories" class="rb-nav-link">Stories</a>
             <a href="/about">{{ public.content.mobile_about }}</a>
-        <a href="/#contact">{{ public.content.mobile_contact }}</a>
-        {% if public.theme.show_login_button %}
-        <a href="/admin/login" class="rb-nav-login" aria-label="Login to RI BUROM Control Room">{{ public.content.nav_login }}</a>
+        {% if public.home.visibility.contact %}
+        <a href="/#contact" class="rb-nav-contact">{{ public.content.mobile_contact }}</a>
         {% endif %}
     </div>
 </nav>

@@ -164,7 +164,7 @@ PUBLIC_SITE_DEFAULTS = {
         'meta_description': 'Ri Burom Tours & Travels creates Meghalaya-rooted journeys connecting travellers with landscapes, culture, traditions, stories, and communities.',
         'og_title': 'Ri Burom Tours & Travels',
         'og_description': 'Meghalaya-rooted travel experiences shaped by nature, culture, community, and hospitality.',
-        'nav_home': 'Home', 'nav_tours': 'Explore All Tours', 'nav_about': 'About Us', 'nav_contact': 'Contact Us', 'nav_login': 'Login',
+        'nav_home': 'Home', 'nav_tours': 'Explore All Tours', 'nav_about': 'About Us', 'nav_contact': 'Contact Us',
         'mobile_tours': 'Tours', 'mobile_about': 'About', 'mobile_contact': 'Contact', 'mobile_menu': 'Menu',
         'hero_eyebrow': 'Nature • Culture • Adventure • Community',
         'hero_title': 'Meghalaya, beyond the ordinary.',
@@ -204,7 +204,7 @@ PUBLIC_SITE_DEFAULTS = {
     'theme': {
         'primary_color': '#166534', 'secondary_color': '#92400e', 'accent_color': '#d97706', 'link_color': '#166534',
         'header_bg_color': '#ffffff', 'footer_bg_color': '#78350f', 'button_radius': 10, 'section_spacing': 64,
-        'hero_overlay_opacity': 55, 'whatsapp_visible': True, 'show_login_button': True,
+        'hero_overlay_opacity': 55, 'whatsapp_visible': True,
     },
     'home': {
         'order': ['hero', 'about', 'tours', 'why', 'blog', 'contact'],
@@ -1547,7 +1547,7 @@ def update_public_site():
 
     content_fields = [
         'site_title','meta_description','og_title','og_description',
-        'nav_home','nav_tours','nav_about','nav_contact','nav_login',
+        'nav_home','nav_tours','nav_about','nav_contact',
         'mobile_tours','mobile_about','mobile_contact','mobile_menu',
         'hero_eyebrow','hero_title','hero_subtitle','hero_primary_button','hero_secondary_button',
         'home_about_eyebrow','home_about_title','home_about_text','home_tours_eyebrow','home_tours_title','home_tours_all',
@@ -1577,7 +1577,6 @@ def update_public_site():
     theme['section_spacing'] = clamp_int(request.form.get('section_spacing'), theme.get('section_spacing', 64), 32, 128)
     theme['hero_overlay_opacity'] = clamp_int(request.form.get('hero_overlay_opacity'), theme.get('hero_overlay_opacity', 55), 0, 90)
     theme['whatsapp_visible'] = bool(request.form.get('whatsapp_visible'))
-    theme['show_login_button'] = bool(request.form.get('show_login_button'))
 
     valid_home = ['hero','about','tours','why','blog','contact']
     try:

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% from '_tour_card.html' import tour_card with context %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,7 +8,7 @@
     {% set landscape = hero_image|imgsrc if hero_image else url_for('static', filename='control-room/login-landscape.png') %}
     {% set landscape_sizes = cms_landscape_srcset(hero_image) if cms_landscape_srcset is defined else '' %}
     {% if public.home.visibility.hero and home_order_index.hero == 0 %}
-    <link rel="preload" as="image" href="{{ landscape }}" {% if landscape_sizes %}imagesrcset="{{ landscape_sizes }}" imagesizes="100vw"{% endif %} fetchpriority="high">
+    <link rel="preload" as="image" href="{{ landscape }}" {% if landscape_sizes %}imagesrcset="{{ landscape_sizes }}" imagesizes="(min-width: 768px) 56vw, 94vw"{% endif %} fetchpriority="high">
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ri-burom-compiled.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/customer-reviews.css') }}">
@@ -19,13 +20,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ri-burom-home-fixes.css') }}?v=9" data-rb-home-fixes-css>
     <script src="{{ url_for('static', filename='js/ri-burom-home-fixes.js') }}?v=11" defer></script>
     {% if public.home.visibility.contact %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/travel-enquiry.css') }}?v=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/travel-enquiry.css') }}?v=3">
     <script src="{{ url_for('static', filename='js/travel-enquiry.js') }}?v=1" defer></script>
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static',filename='css/story-notification.css') }}?v=3">
 </head>
 <body class="rb-public-site rb-editorial rb-studio-public rb-page-enter bg-gray-50 text-gray-800">
     {% include '_nav.html' %}
+    {% set show_whatsapp = public.theme.whatsapp_visible is not defined or public.theme.whatsapp_visible %}
+    {% if show_whatsapp %}{% set whatsapp_contact = whatsapp_url(public.content.whatsapp_message) %}{% endif %}
     {% set inline_flash_categories = ['travel-enquiry-success', 'travel-enquiry-error'] if public.home.visibility.contact else [] %}
     {% include '_flash.html' %}
     <main id="rbHomeSections" class="rb-paper-journey flex flex-col">
@@ -33,17 +36,19 @@
     <header id="rb-home-hero" class="rb-paper-hero rb-editorial-hero rb-hero rb-hero-readable" style="order:{{ home_order_index.hero }};">
         <div class="relative z-10 text-white max-w-5xl flex flex-col items-center rb-hero-content rb-hero-copy">
             <p class="rb-hero-eyebrow text-amber-200 mb-4">{{ public.content.hero_eyebrow }}</p>
-            <h1 class="rb-hero-title">{% if public.content.hero_title == 'Meghalaya, beyond the ordinary.' %}<span class="rb-reference-title-line">Meghalaya, </span><span class="rb-reference-title-line">beyond the </span><span class="rb-reference-title-line">ordinary.</span>{% elif public.content.hero_title.isupper() %}{{ public.content.hero_title|capitalize }}{% else %}{{ public.content.hero_title }}{% endif %}</h1>
-            <p class="text-lg md:text-2xl max-w-3xl mb-8 text-gray-100">{{ public.content.hero_subtitle }}</p>
+            <h1 class="rb-hero-title">{% if public.content.hero_title.isupper() %}{{ public.content.hero_title|capitalize }}{% else %}{{ public.content.hero_title }}{% endif %}</h1>
+            <p class="rb-hero-summary">{{ public.content.hero_subtitle }}</p>
             <div class="rb-hero-actions">
-                <a href="#tours" class="rb-button-accent text-white font-bold py-3 px-8 rounded-full shadow-lg transition">{{ public.content.hero_primary_button }} <span aria-hidden="true">→</span></a>
-                <a href="#contact" class="rb-button-outline border-2 bg-transparent hover:bg-white font-bold py-3 px-8 rounded-full transition">{{ public.content.hero_secondary_button }} <span aria-hidden="true">→</span></a>
+                <a href="{{ '#tours' if public.home.visibility.tours else url_for('all_tours') }}" class="rb-button-accent">{{ public.content.hero_primary_button }}</a>
+                {% if public.home.visibility.contact %}
+                <a href="#contact" class="rb-button-outline">{{ public.content.hero_secondary_button }}</a>
+                {% endif %}
             </div>
         </div>
         {% set gallery_images = cms_collection_media('hero', false) %}
         {% if gallery_images %}<div class="cms-hero-gallery">{% set gallery_label = 'Hero photographs' %}{% set gallery_eager = true %}{% set gallery_key = 'hero' %}{% include '_cms_gallery.html' %}</div>{% endif %}
         <div class="rb-paper-landscape rb-reference-landscape">
-            <img class="rb-home-landscape-photo" src="{{ landscape }}" {% if landscape_sizes %}srcset="{{ landscape_sizes }}" sizes="100vw"{% endif %} alt="{% if hero_image %}Meghalaya landscape featured by RI BUROM{% else %}A lush landscape and waterfall{% endif %}" fetchpriority="high" decoding="async">
+            <img class="rb-home-landscape-photo" src="{{ landscape }}" {% if landscape_sizes %}srcset="{{ landscape_sizes }}" sizes="(min-width: 768px) 56vw, 94vw"{% endif %} alt="{% if hero_image %}Meghalaya landscape featured by RI BUROM{% else %}A lush landscape and waterfall{% endif %}" fetchpriority="high" decoding="async">
         </div>
     </header>
         {% set river_design = cms_gallery_settings('home_gallery') %}
@@ -73,8 +78,8 @@
                 <button type="button" class="rb-about-flip-button rb-about-flip-button--next" data-rb-about-next aria-label="Next About image">›</button>
             </div>
         </div>
-        <div class="">
-        <p class="text-green-800 font-bold uppercase tracking-wider mb-3">{{ public.content.home_about_eyebrow }}</p>
+        <div class="rb-story-copy">
+        <p class="rb-section-kicker">{{ public.content.home_about_eyebrow }}</p>
         <h2 class="text-3xl md:text-4xl font-bold text-amber-900 mb-5">{{ public.content.home_about_title }}</h2>
         <p class="text-lg text-gray-700 max-w-4xl mx-auto leading-relaxed">{{ public.content.home_about_text }}</p>
         <a class="rb-action-outline rb-custom-link mt-6" href="{{ url_for('about') }}">{{ public.content.nav_about }} <span aria-hidden="true">&nbsp;↗</span></a>
@@ -86,35 +91,17 @@
     {% if public.home.visibility.tours %}
     <section id="rb-home-tours" data-reveal style="order:{{ home_order_index.tours }};" class="rb-story rb-horizontal-story">
         <span id="tours"></span>
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+        <div class="rb-collection-heading">
             <div>
-                <p class="text-green-800 font-bold uppercase tracking-wider mb-2">{{ public.content.home_tours_eyebrow }}</p>
+                <p class="rb-section-kicker">{{ public.content.home_tours_eyebrow }}</p>
                 <h2 class="text-4xl font-bold text-green-800">{{ public.content.home_tours_title }}</h2>
             </div>
-            <a href="/all_tours" class="rb-custom-link font-bold hover:opacity-80">{{ public.content.home_tours_all }}</a>
+            <a href="/all_tours" class="rb-text-link">{{ public.content.home_tours_all }}</a>
         </div>
         <div class="rb-experience-shell" data-rb-rail-shell>
-            <div class="rb-experience-rail rb-stagger" data-rb-rail-track aria-label="Signature Experiences">
+            <div class="rb-experience-rail" data-rb-rail-track>
                 {% for pkg in packages %}
-                <article data-reveal class="rb-card rb-paper-card rb-experience-card flex flex-col">
-                    {% set package_cover = covers.get(pkg.id, pkg.image_file|imgsrc) %}
-                    {% if package_cover %}<a href="{{ url_for('tour_detail', slug=pkg.slug) }}" aria-label="View {{ pkg.title }}">
-                        <img class="rb-card-media" src="{{ package_cover }}" {% set card_srcset = cms_card_srcset(package_cover) if cms_card_srcset is defined else '' %}{% if card_srcset %}srcset="{{ card_srcset }}" sizes="(min-width: 768px) 32vw, calc(100vw - 3rem)"{% endif %} alt="{{ pkg.title }}" loading="lazy" decoding="async">
-                    </a>{% endif %}
-                    <div class="p-6 flex-grow">
-                        <div class="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide text-gray-500 mb-3">
-                            {% if pkg.category %}<span>{{ pkg.category }}</span>{% endif %}
-                            {% if pkg.duration %}<span>• {{ pkg.duration }}</span>{% endif %}
-                        </div>
-                        <h3 class="font-bold text-xl mb-2 text-amber-900">{{ pkg.title }}</h3>
-                        <p class="rb-card-excerpt text-gray-600 mb-4">{{ pkg.description }}</p>
-                        {% if pkg.price %}<p class="font-bold mb-4">{{ public.content.tours_price_prefix }} {{ pkg.price }}</p>{% endif %}
-                        {% if pkg.location %}<p class="text-sm text-gray-500 mb-4">📍 {{ pkg.location }}</p>{% endif %}
-                    </div>
-                    <div class="p-6 pt-0">
-                        <a href="{{ url_for('tour_detail', slug=pkg.slug) }}" class="rb-button block text-center text-white font-bold py-3 rounded transition">{{ public.content.home_tour_button }}</a>
-                    </div>
-                </article>
+                {{ tour_card(pkg, 'h3', public.content.home_tour_button, featured=true) }}
                 {% else %}
                 <div class="rb-empty"><p>{{ public.content.home_tours_empty }}</p><a href="/marketplace" class="rb-action-outline rb-custom-link mt-6">Marketplace</a></div>
                 {% endfor %}
@@ -131,7 +118,7 @@
     <section id="rb-home-why" data-reveal style="order:{{ home_order_index.why }};" class="rb-story rb-editorial-values rb-section-space">
         <div class="max-w-7xl mx-auto px-6">
             <div class="max-w-3xl mb-10">
-                <p class="rb-aged-eyebrow font-bold uppercase tracking-wider mb-2">{{ public.content.home_why_eyebrow }}</p>
+                <p class="rb-aged-eyebrow rb-section-kicker">{{ public.content.home_why_eyebrow }}</p>
                 <h2 class="rb-aged-title text-3xl md:text-4xl font-bold mb-4">{{ public.content.home_why_title }}</h2>
                 <p class="rb-aged-copy text-lg">{{ public.content.home_why_text }}</p>
             </div>
@@ -148,14 +135,16 @@
     {% include '_reviews.html' %}
     {% if public.home.visibility.contact %}
     <section id="rb-home-contact" data-reveal="scale" style="order:{{ home_order_index.contact }};" class="bg-gray-200 rb-section-space">
-        <div id="contact" style="position:relative;top:-2px"></div>
+        <span id="contact"></span>
         <div class="rb-contact-layout">
             <div class="rb-contact-intro">
-                <span class="rb-enquiry-brand">RI BUROM TOURS AND TRAVELS</span>
                 <h2 id="travel-enquiry-title" class="text-3xl font-bold text-green-800">{{ public.content.travel_enquiry_title }}</h2>
                 <p class="text-gray-600 mt-2">{{ public.content.travel_enquiry_intro }}</p>
+                {% if show_whatsapp %}
+                <a href="{{ whatsapp_contact }}" target="_blank" rel="noopener noreferrer" class="rb-text-link rb-contact-whatsapp">{{ public.content.whatsapp_text }}</a>
+                {% endif %}
             </div>
-            <form id="travel-enquiry-form" action="{{ url_for('send_message') }}" method="post" aria-labelledby="travel-enquiry-title" class="bg-white rounded-xl shadow-md p-8">
+            <form id="travel-enquiry-form" action="{{ url_for('send_message') }}" method="post" aria-labelledby="travel-enquiry-title">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="enquiry_type" value="travel">
                 {% set field_class = 'w-full border border-gray-300 p-3 rounded' %}
@@ -238,8 +227,8 @@
     <script src="{{ url_for('static', filename='js/story-navigation-card.js') }}?v=1" defer></script>
     {% endif %}
 
-    {% if public.theme.whatsapp_visible is not defined or public.theme.whatsapp_visible %}
-    <a href="{{ whatsapp_url(public.content.whatsapp_message) }}" target="_blank" rel="noopener noreferrer" class="rb-floating-cta fixed bottom-6 right-6 rb-button text-white px-5 py-3 rounded-full shadow-2xl transition z-50 font-bold">{{ public.content.whatsapp_text }}</a>
+    {% if show_whatsapp %}
+    <a href="{{ whatsapp_contact }}" target="_blank" rel="noopener noreferrer" class="rb-floating-cta rb-home-whatsapp{% if public.home.visibility.contact %} rb-home-whatsapp--with-form{% endif %} rb-button fixed bottom-6 right-6 z-50 px-5 py-3 font-bold">{{ public.content.whatsapp_text }}</a>
     {% endif %}
 
     {% include '_footer.html' %}

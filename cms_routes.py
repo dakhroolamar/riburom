@@ -34,7 +34,7 @@ from marketplace_models import (
 
 CONTENT_FIELDS = [
     'site_title', 'meta_description', 'og_title', 'og_description',
-    'nav_home', 'nav_tours', 'nav_about', 'nav_contact', 'nav_login',
+    'nav_home', 'nav_tours', 'nav_about', 'nav_contact',
     'mobile_tours', 'mobile_about', 'mobile_contact', 'mobile_menu',
     'hero_eyebrow', 'hero_title', 'hero_subtitle', 'hero_primary_button', 'hero_secondary_button',
     'home_about_eyebrow', 'home_about_title', 'home_about_text',

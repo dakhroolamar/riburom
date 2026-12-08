@@ -1,11 +1,3 @@
-.rb-enquiry-brand {
-  display:block;
-  margin-bottom:1rem;
-  color:var(--rb-primary);
-  font-size:.82rem;
-  font-weight:700;
-  letter-spacing:.08em;
-}
 .rb-enquiry-fields, .rb-enquiry-dates {
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -15,8 +7,13 @@
 .rb-enquiry-fields :is(input, select, textarea) {
   display:block;
   max-width:100%;
-  border-radius:6px;
+  min-width:0;
+  border:1px solid #aabbb1;
+  border-radius:4px;
   background-color:#fff;
+}
+.rb-enquiry-fields :is(input, select, textarea):focus {
+  border-color:var(--rb-studio-pine);
 }
 .rb-enquiry-thanks {
   margin:1.5rem 0;
@@ -77,6 +74,10 @@
   from { opacity:1; transform:scale(.4); }
   60% { opacity:1; }
   to { opacity:0; transform:translate(var(--x),var(--y)) rotate(var(--rotation)); }
+}
+@media (max-width:639px) {
+  .rb-enquiry-fields, .rb-enquiry-dates { gap:1rem; }
+  .rb-enquiry-fields :is(input, select, textarea) { font-size:1rem; }
 }
 @media (min-width:640px) {
   .rb-enquiry-fields, .rb-enquiry-dates { grid-template-columns:repeat(2,minmax(0,1fr)); }

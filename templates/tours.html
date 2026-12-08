@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% from '_tour_card.html' import tour_card with context %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -12,25 +13,20 @@
 </head>
 <body class="rb-public-site rb-studio-public rb-editorial rb-page-enter bg-gray-50 text-gray-800 font-sans">
 {% include '_nav.html' %}{% include '_flash.html' %}
-<section data-reveal class="rb-discovery-layout max-w-7xl mx-auto px-6 py-12">
-    <div class="rb-hero-readable rb-discovery-head"><div class="rb-hero-copy"><p class="rb-hero-eyebrow">{{ public.content.tours_page_eyebrow }}</p><h1 class="rb-hero-title">{{ public.content.tours_page_heading }}</h1><p class="text-gray-600">{{ public.content.tours_page_intro }}</p></div></div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 rb-stagger">
+<main class="rb-discovery-layout rb-tour-collection">
+    <header class="rb-collection-heading rb-collection-heading--page">
+        <div>
+            <p class="rb-section-kicker">{{ public.content.tours_page_eyebrow }}</p>
+            <h1 class="rb-hero-title">{{ public.content.tours_page_heading }}</h1>
+            <p>{{ public.content.tours_page_intro }}</p>
+        </div>
+    </header>
+    <div class="rb-tour-grid">
         {% for pkg in packages %}
-        <article data-reveal="scale" class="rb-card rb-paper-card flex flex-col">
-            {% set package_cover = covers.get(pkg.id, pkg.image_file|imgsrc) %}
-            {% if package_cover %}<a href="{{ url_for('tour_detail', slug=pkg.slug) }}"><img class="rb-card-media" src="{{ package_cover }}" {% set card_srcset = cms_card_srcset(package_cover) if cms_card_srcset is defined else '' %}{% if card_srcset %}srcset="{{ card_srcset }}" sizes="(min-width: 768px) 32vw, calc(100vw - 3rem)"{% endif %} alt="{{ pkg.title }}" loading="lazy" decoding="async"></a>{% endif %}
-            <div class="p-6 flex-grow">
-                <div class="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide text-gray-500 mb-3">{% if pkg.category %}<span>{{ pkg.category }}</span>{% endif %}{% if pkg.duration %}<span>• {{ pkg.duration }}</span>{% endif %}</div>
-                <h2 class="font-bold text-xl mb-2 text-amber-900">{{ pkg.title }}</h2>
-                <p class="rb-card-excerpt text-gray-600 mb-4">{{ pkg.description }}</p>
-                {% if pkg.location %}<p class="text-sm text-gray-500">📍 {{ pkg.location }}</p>{% endif %}
-                {% if pkg.price %}<p class="font-bold text-green-800 mt-4">{{ public.content.tours_price_prefix }} {{ pkg.price }}</p>{% endif %}
-            </div>
-            <div class="p-6 pt-0"><a href="{{ url_for('tour_detail', slug=pkg.slug) }}" class="rb-button block text-center bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded">{{ public.content.tours_view_button }}</a></div>
-        </article>
-        {% else %}<div class="rb-empty md:col-span-3"><p>{{ public.content.tours_empty }}</p><a href="/#contact" class="rb-action-outline rb-custom-link mt-6">{{ public.content.nav_contact }}</a></div>{% endfor %}
+        {{ tour_card(pkg, 'h2', public.content.tours_view_button) }}
+        {% else %}<div class="rb-empty"><p>{{ public.content.tours_empty }}</p><a href="/#contact" class="rb-action-outline rb-custom-link mt-6">{{ public.content.nav_contact }}</a></div>{% endfor %}
     </div>
-</section>
+</main>
 {% include '_footer.html' %}
 </body>
 </html>
