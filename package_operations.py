@@ -31,11 +31,163 @@ def format_tour_price(value):
     return ' '.join(part for part in (amount, basis.get(unit)) if part), True
 
 
+_TOUR_NAMES = (
+    'RI BUROM', 'UNESCO', 'SEO', 'Meghalaya', 'Shillong', 'Guwahati', 'Assam', 'India',
+    'Khasi', 'Jaintia', 'Garo', 'Sohra', 'Cherrapunji', 'Mawlyngbna', 'Nongriat',
+    'Mawlynnong', 'Dawki', 'Shnongpdeng', 'Jakrem', 'Mawkyrwat', 'Umiam',
+    'Nohkalikai', 'Mawsmai', 'Arwah', 'Dainthlen', 'Laitlum', 'Nartiang', 'PhePhe',
+    'Krang Suri', 'Jaintia Hills', 'Khasi Hills', 'Garo Hills', 'Double Decker Living Root Bridge',
+    'East Khasi Hills', 'West Khasi Hills', 'West Jaintia Hills', 'East Jaintia Hills',
+)
+_TOUR_CASE = {name.lower(): name for name in _TOUR_NAMES}
+_TOUR_NAME_RE = re.compile(
+    r'\b(?:' + '|'.join(re.escape(name) for name in sorted(_TOUR_CASE, key=len, reverse=True)) + r')\b'
+)
+_DAY_RE = re.compile(
+    r'^day\s*(\d{1,3}(?:\s*(?:[-\u2013]|&|to)\s*\d{1,3})?)(?=$|[\s.:\-\u2013\u2014])'
+    r'\s*([.:\-\u2013\u2014]?)\s*(.*)$', re.I,
+)
+_BULLET_RE = re.compile(r'^(?:[\u2022\u25cf\u25aa]\s*|[-*]\s+)')
+_STAY_HEADING = re.compile(r'^overnight(?: stay)?\s*:?$', re.I)
+_STAY_VALUE = re.compile(r'^overnight(?: stay)?(?:\s*:\s*|\s+(?:in|at)\s+)(.+)$', re.I)
+_ITINERARY_HEADINGS = {
+    'activities', 'adventure activities', 'attractions', 'drop at', 'en-route', 'sightseeing',
+}
+
+
+def format_tour_title(value):
+    title = (value or '').strip().lower()
+    title = _TOUR_NAME_RE.sub(lambda match: _TOUR_CASE[match.group()], title)
+    # A leading number already starts the sentence.
+    return re.sub(r'^([^\w]*)([^\W\d_])', lambda match: match[1] + match[2].upper(), title)
+
+
+def _itinerary_lines(value):
+    # Old pasted itineraries often put the bullet on its own line.
+    lines = []
+    pending_bullet = False
+    for line in (value or '').splitlines():
+        line = line.strip()
+        if line in ('\u2022', '\u25cf', '\u25aa', '-', '*'):
+            pending_bullet = True
+            continue
+        if not line:
+            if lines and not pending_bullet and lines[-1]:
+                lines.append('')
+            continue
+        bullet = _BULLET_RE.match(line)
+        if bullet or (pending_bullet and not _DAY_RE.fullmatch(line)):
+            line = '- ' + (line[bullet.end():] if bullet else line).strip()
+        pending_bullet = False
+        lines.append(line)
+    return lines
+
+
+def _itinerary_day(number, separator, title, lines):
+    lines = list(lines)
+    while lines and not lines[-1]:
+        lines.pop()
+    if not title and not separator and lines:
+        first = lines[0]
+        if (0 < len(first) <= 160 and not first.startswith('- ') and not first.endswith(('.', ':'))
+                and first.casefold() not in _ITINERARY_HEADINGS and not _STAY_HEADING.fullmatch(first)
+                and not _STAY_VALUE.fullmatch(first)):
+            title = lines.pop(0)
+    stay = ''
+    if lines:
+        final_line = lines[-1].removeprefix('- ')
+        match = _STAY_VALUE.fullmatch(final_line)
+        if match:
+            stay = match[1]
+            lines.pop()
+        elif len(lines) >= 2 and _STAY_HEADING.fullmatch(lines[-2]):
+            stay = final_line
+            del lines[-2:]
+    return dict(number=number, title=title, details='\n'.join(lines).strip(), stay=stay)
+
+
+def parse_tour_itinerary(value):
+    overview, days, current = [], [], None
+    for line in _itinerary_lines(value):
+        marker = _DAY_RE.fullmatch(line)
+        if marker:
+            if current:
+                days.append(_itinerary_day(*current))
+            current = (marker[1], marker[2], marker[3], [])
+        elif current:
+            current[3].append(line)
+        else:
+            overview.append(line)
+    if current:
+        days.append(_itinerary_day(*current))
+    return dict(overview='\n'.join(overview).strip(), days=days)
+
+
+def itinerary_blocks(value):
+    """Render pasted lists and known section labels as readable content."""
+    blocks = []
+    for line in _itinerary_lines(value):
+        if not line:
+            continue
+        if line.startswith('- '):
+            if not blocks or blocks[-1]['kind'] != 'list':
+                blocks.append(dict(kind='list', items=[]))
+            blocks[-1]['items'].append(line[2:])
+        else:
+            kind = 'heading' if line.rstrip(':').casefold() in _ITINERARY_HEADINGS else 'text'
+            blocks.append(dict(kind=kind, text=line))
+    return blocks
+
+
+def _itinerary_form(form):
+    fields = [form.getlist(field) for field in ('itinerary_title', 'itinerary_details', 'itinerary_stay')]
+    days = [
+        dict(number=str(number), title=title.strip(),
+             details='\n'.join(details.strip().splitlines()), stay=stay.strip())
+        for number, (title, details, stay) in enumerate(zip(*fields), 1)
+    ]
+    overview = '\n'.join(form.get('itinerary_overview', '').strip().splitlines())
+    return dict(overview=overview, days=days)
+
+
+def _format_itinerary_input(form, existing):
+    lengths = {len(form.getlist(field)) for field in ('itinerary_title', 'itinerary_details', 'itinerary_stay')}
+    if len(lengths) != 1 or next(iter(lengths)) > 365:
+        raise ValueError('Check the itinerary day fields before saving.')
+    itinerary = _itinerary_form(form)
+    days = [day for day in itinerary['days'] if day['title'] or day['details'] or day['stay']]
+    for day in days:
+        if any(char in day['title'] or char in day['stay'] for char in ('\n', '\r')):
+            raise ValueError('Keep each day title and overnight stay on one line.')
+
+    def write(entry, original_days=()):
+        parts = [entry['overview']]
+        for index, day in enumerate(entry['days'], 1):
+            number = original_days[index - 1]['number'] if original_days else index
+            sections = [f"Day {number}: {day['title']}".rstrip(), day['details']]
+            if day['stay']:
+                sections.append("Overnight: " + day['stay'])
+            parts.append('\n'.join(section for section in sections if section))
+        return '\n\n'.join(part for part in parts if part)
+
+    itinerary['days'] = days
+    value = write(itinerary)
+    if existing:
+        original = parse_tour_itinerary(existing)
+        if value == write(original):
+            return existing
+        if len(original['days']) == len(days):
+            return write(itinerary, original['days'])
+    return value
+
+
 def editor_draft(package, form):
     values = {key: form.get(key, getattr(package, key, '') or '') for key in
               ('title', 'description', 'location', 'duration', 'price', 'category', 'best_season', 'difficulty', 'itinerary', 'included', 'excluded', 'sort_order')}
     values.update({key: getattr(package, key, None) for key in ('id', 'slug', 'image_file', 'pdf_file', 'updated_at')})
     values.update(published=bool(form.get('published')), featured=bool(form.get('featured')))
+    if 'itinerary_builder' in form:
+        values['itinerary_editor'] = _itinerary_form(form)
     return SimpleNamespace(**values)
 
 
@@ -49,9 +201,11 @@ def editor_values(package):
                 nights=duration.group(1) if duration else '', days=duration.group(2) if duration else '')
 
 
-def package_input(form):
+def package_input(form, existing_itinerary=None):
     values = {key: (form.get(key) or '').strip() for key in
               ('title', 'description', 'location', 'duration', 'price', 'category', 'best_season', 'difficulty', 'itinerary', 'included', 'excluded')}
+    if 'itinerary_builder' in form:
+        values['itinerary'] = _format_itinerary_input(form, existing_itinerary)
     if not values['title'] or not values['description']:
         raise ValueError('Package name and overview are required.')
     limits = dict(title=200, location=200, duration=100, price=100, category=100, best_season=200, difficulty=50,

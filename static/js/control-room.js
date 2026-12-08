@@ -104,13 +104,30 @@
     };
     syncPrice(); baselines.set(packageForm, snapshot(packageForm));
     mode.addEventListener('change', () => {syncPrice(); refreshDirty(packageForm);});
-    packageForm.querySelector('[data-add-day]')?.addEventListener('click', () => {
-      const input = packageForm.querySelector('[data-itinerary-day]');
-      const text = input.value.trim(); if (!text) return;
-      const target = packageForm.elements.itinerary;
-      const count = target.value.split('\n').filter(line => line.trim()).length;
-      target.value = (target.value.trim() ? target.value.trim() + '\n' : '') + `Day ${count + 1}: ${text}`;
-      input.value = ''; target.dispatchEvent(new Event('input', {bubbles:true})); input.focus();
+    const itinerary = packageForm.querySelector('[data-itinerary-rows]');
+    const addDay = packageForm.querySelector('[data-add-day]');
+    const dayTemplate = document.getElementById('itinerary-day-template');
+    const refreshItinerary = () => {
+      [...itinerary.children].forEach((day, index) => {
+        day.querySelector('[data-day-label]').textContent = 'Day ' + (index + 1);
+        day.querySelector('[data-remove-day]').setAttribute('aria-label', 'Remove day ' + (index + 1));
+      });
+      addDay.disabled = itinerary.children.length >= 365;
+      refreshDirty(packageForm);
+    };
+    addDay.addEventListener('click', () => {
+      itinerary.append(dayTemplate.content.cloneNode(true));
+      refreshItinerary();
+      itinerary.lastElementChild.querySelector('[name=itinerary_title]').focus();
+    });
+    itinerary.addEventListener('click', event => {
+      const remove = event.target.closest('[data-remove-day]');
+      if (!remove) return;
+      const day = remove.closest('[data-itinerary-row]');
+      const adjacent = day.nextElementSibling || day.previousElementSibling;
+      day.remove();
+      refreshItinerary();
+      (adjacent?.querySelector('[name=itinerary_title]') || addDay).focus();
     });
   }
   const checkedLeads = () => [...document.querySelectorAll('input[name="keys"][form="lead-bulk"]')];

@@ -400,9 +400,18 @@ body.rb-public-site.rb-studio-public #rb-home-hero .rb-home-landscape-photo {
   display:flex;
   min-width:0;
   flex-direction:column;
-  padding-bottom:8px;
   border-bottom:1px solid var(--rb-studio-line);
 }
+.rb-studio-public .rb-trip-link {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  padding-bottom:8px;
+  color:inherit;
+  text-decoration:none;
+}
+.rb-studio-public .rb-trip-link:is(:hover,:focus-visible) .rb-text-link { text-decoration-color:currentColor; }
+.rb-studio-public .rb-trip-link:focus-visible { outline-offset:3px; border-radius:6px; }
 .rb-studio-public .rb-trip-cover {
   display:block;
   overflow:hidden;
@@ -921,4 +930,42 @@ body.rb-public-site.rb-studio-public .rb-about-hero { background:var(--rb-studio
   height:auto;
   aspect-ratio:168/116;
   object-fit:contain;
+}
+
+/* Tour itinerary days and lists */
+.rb-itinerary-days{display:grid;gap:14px;padding:0;list-style:none}
+.rb-itinerary-day,.rb-itinerary-overview{
+  padding:clamp(16px,3vw,28px);
+  background:#fff;
+  border:1px solid var(--rb-studio-line);
+  border-radius:8px;
+}
+.rb-itinerary-overview{margin-bottom:14px}
+.rb-itinerary-day>header{display:grid;align-items:center;grid-template-columns:max-content minmax(0,1fr);gap:10px 14px}
+.rb-itinerary-day>header>span{
+  padding:4px 10px;
+  border-radius:4px;
+  background:var(--rb-studio-mist);
+  color:var(--rb-studio-pine);
+  font-size:.84rem;
+  font-weight:650;
+  white-space:nowrap;
+}
+.rb-itinerary-day h3{margin:0;font-size:clamp(1.25rem,2.5vw,1.75rem);line-height:1.2;text-wrap:pretty;overflow-wrap:anywhere}
+.rb-itinerary-day .rb-itinerary-copy{margin-top:12px}
+.rb-itinerary-copy{display:grid;gap:7px;max-width:66ch;overflow-wrap:anywhere}
+.rb-itinerary-copy ul{list-style:disc outside;padding-left:1.35rem;margin:0 0 4px}
+.rb-itinerary-copy li+li{margin-top:3px}
+.rb-itinerary-copy .rb-itinerary-subheading{margin-top:5px;font-weight:700;color:var(--rb-studio-pine)}
+.rb-itinerary-stay{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  margin-top:13px;
+  padding-top:10px;
+  border-top:1px solid var(--rb-studio-line);
+  overflow-wrap:anywhere;
+}
+@media(max-width:480px){
+  .rb-itinerary-day>header{grid-template-columns:minmax(0,1fr);justify-items:start}
 }

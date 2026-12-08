@@ -72,12 +72,47 @@ class PackageCompatibilityTests(unittest.TestCase):
         detail = self.client.get('/tours/compatibility-experience')
 
         self.assertEqual(all_tours.status_code, 200)
-        self.assertIn(b'Compatibility Experience', all_tours.data)
+        self.assertIn(b'Compatibility experience', all_tours.data)
         self.assertEqual(detail.status_code, 200)
-        self.assertIn(b'Compatibility Experience', detail.data)
-        self.assertIn(b'Day 1: Explore.', detail.data)
+        self.assertIn(b'Compatibility experience', detail.data)
+        self.assertIn(b'<span>Day 1</span><h3>Explore.</h3>', detail.data)
         self.assertIn(b'Guide.', detail.data)
         self.assertIn(b'Flights.', detail.data)
+
+    def test_pasted_itinerary_is_editable_and_existing_days_are_preserved(self):
+        package = self.Package(
+            title='MEGHALAYA TOUR PLAN',
+            slug='meghalaya-tour-plan',
+            description='Tour of Meghalaya.',
+            itinerary='This journey starts in Guwahati.\n\nDay 1\nVisit Shillong\nSightseeing\n\u2022\nUmiam Lake\nOvernight Stay\n\u2022\nShillong\nDay 2: Visit Sohra\nDrive to Cherrapunji.',
+            published=True,
+        )
+        self.db.session.add(package)
+        self.db.session.commit()
+        original = package.itinerary
+        public = self.client.get('/tours/meghalaya-tour-plan').data
+        self.assertIn(b'Meghalaya tour plan', public)
+        self.assertIn(b'<li>Umiam Lake</li>', public)
+        self.assertIn(b'<strong>Overnight stay</strong><span>Shillong</span>', public)
+        editor = f'/edit_package/{package.id}'
+        self.assertIn(b'name="itinerary_title" value="Visit Shillong"', self.client.get(editor).data)
+
+        form = {
+            'package_token': package.updated_at.isoformat(),
+            'title': package.title, 'description': 'Updated tour description.', 'published': '1',
+            'itinerary_builder': '1', 'itinerary_overview': 'This journey starts in Guwahati.',
+            'itinerary_title': ['Visit Shillong', 'Visit Sohra'],
+            'itinerary_details': ['Sightseeing\r\n- Umiam Lake', 'Drive to Cherrapunji.'],
+            'itinerary_stay': ['Shillong', ''],
+        }
+        self.assertEqual(self.client.post(editor, data=form).status_code, 302)
+        self.assertEqual(package.itinerary, original)
+        form.update(package_token=package.updated_at.isoformat(),
+                    itinerary_title=['Visit Shillong', 'Trek in Sohra'],
+                    itinerary_details=['Sightseeing\n- Umiam Lake', 'Follow the village trail.'])
+        self.assertEqual(self.client.post(editor, data=form).status_code, 302)
+        self.assertIn('Day 2: Trek in Sohra', package.itinerary)
+        self.assertIn(b'<h3>Trek in Sohra</h3>', self.client.get('/tours/meghalaya-tour-plan').data)
 
     def test_existing_package_creation_edit_and_delete_routes_still_work(self):
         create_response = self.client.post('/add_package', data={
@@ -133,6 +168,15 @@ class PackageCompatibilityTests(unittest.TestCase):
         self.db.session.commit()
 
         self.assertEqual(package.package_items, [])
+
+
+class PublicTourTitleTests(unittest.TestCase):
+    def test_sentence_case_keeps_tour_place_names_and_leading_numbers(self):
+        from package_operations import format_tour_title
+
+        self.assertEqual(format_tour_title('7 Nights 8 Days'), '7 nights 8 days')
+        self.assertEqual(format_tour_title('Family Tour Plan'), 'Family tour plan')
+        self.assertEqual(format_tour_title('TRUE COLOURS OF THE JAINTIA'), 'True colours of the Jaintia')
 
 
 class PublicTourPriceTests(unittest.TestCase):

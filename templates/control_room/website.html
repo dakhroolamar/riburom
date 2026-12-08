@@ -17,6 +17,7 @@
       <a href="{{ url_for('control_room',section='website',page='stories') }}">Stories</a>
       <a href="{{ url_for('workspace_cms_labels') }}">Shared website text</a>
       {% endif %}
+      {% if page=='tour-detail' and control_allowed('manage_tours') %}<a href="{{ url_for('control_room',section='marketplace',tab='packages') }}">Edit tour itineraries</a>{% endif %}
       {% if control_allowed('manage_structure') %}<a href="{{ url_for('workspace_cms_structure') }}">Section visibility</a>{% endif %}
       {% if control_allowed('manage_media') %}
       <a href="{{ url_for('control_room',section='media') }}">Media library</a>

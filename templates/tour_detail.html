@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+{% set tour_title = format_tour_title(pkg.title) %}
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ri-burom-compiled.css') }}">
     <link rel="manifest" href="/static/manifest.json">
-    {% if seo_markup is not defined %}<title>{{ pkg.title }} · Package preview | RI BUROM</title>{% endif %}
+    {% if seo_markup is not defined %}<title>{{ tour_title }} · Package preview | RI BUROM</title>{% endif %}
     {% include '_public_theme.html' %}
     <script src="{{ url_for('static', filename='js/ri-burom-motion.js') }}" defer></script>
 </head>
@@ -13,7 +14,7 @@
 <header class="rb-tour-hero rb-hero-readable rb-paper-edge">
     <div class="rb-hero-copy">
         <p class="rb-section-kicker">{{ pkg.category or public.content.tour_detail_category_fallback }}</p>
-        <h1 class="rb-hero-title">{{ pkg.title }}</h1>
+        <h1 class="rb-hero-title">{{ tour_title }}</h1>
         <div class="rb-hero-meta">{% if pkg.location %}<span>{{ pkg.location }}</span>{% endif %}{% if pkg.duration %}<span>{{ pkg.duration }}</span>{% endif %}{% if pkg.difficulty %}<span>{{ pkg.difficulty }}</span>{% endif %}</div>
         <div class="rb-hero-actions">
             <a class="rb-button" href="#tour-enquiry">{{ public.content.tour_detail_enquiry }}</a>
@@ -21,14 +22,14 @@
         </div>
     </div>
     {% set gallery_images = cms_collection_media('tour-' ~ pkg.id, false) if cms_collection_media is defined else [] %}
-    {% if gallery_images %}<div class="rb-tour-art">{% set gallery_label = pkg.title ~ ' photographs' %}{% set gallery_eager = true %}{% set gallery_key = 'tour-' ~ pkg.id %}{% include '_cms_gallery.html' %}</div>
-    {% else %}<figure class="rb-tour-art"><img src="{{ pkg.image_file|imgsrc }}" alt="{{ pkg.title }}" fetchpriority="high" decoding="async"></figure>{% endif %}
+    {% if gallery_images %}<div class="rb-tour-art">{% set gallery_label = tour_title ~ ' photographs' %}{% set gallery_eager = true %}{% set gallery_key = 'tour-' ~ pkg.id %}{% include '_cms_gallery.html' %}</div>
+    {% else %}<figure class="rb-tour-art"><img src="{{ pkg.image_file|imgsrc }}" alt="{{ tour_title }}" fetchpriority="high" decoding="async"></figure>{% endif %}
 </header>
 <main id="trip-details" class="rb-page rb-tour-content">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
         <div class="lg:col-span-2 rb-trip-detail-copy">
             <section class="rb-content-section"><h2 class="rb-section-title">{{ public.content.tour_detail_overview }}</h2><p class="rb-reading">{{ pkg.description }}</p></section>
-            {% if pkg.itinerary %}<section class="rb-content-section"><h2 class="rb-section-title">{{ public.content.tour_detail_itinerary }}</h2><p class="rb-reading">{{ pkg.itinerary }}</p></section>{% endif %}
+            {% if pkg.itinerary %}{% include '_tour_itinerary.html' %}{% endif %}
             {% if pkg.included %}<section class="rb-content-section"><h2 class="rb-section-title">{{ public.content.tour_detail_included }}</h2><p class="rb-reading">{{ pkg.included }}</p></section>{% endif %}
             {% if pkg.excluded %}<section class="rb-content-section"><h2 class="rb-section-title">{{ public.content.tour_detail_excluded }}</h2><p class="rb-reading">{{ pkg.excluded }}</p></section>{% endif %}
         </div>
@@ -39,7 +40,7 @@
             <p class="rb-page-price">{{ price }}</p>
             {% endif %}
             {% if pkg.best_season %}<div class="mb-4"><p class="rb-section-kicker">{{ public.content.tour_detail_best_season }}</p><p class="text-gray-600">{{ pkg.best_season }}</p></div>{% endif %}
-            <a href="{{ whatsapp_url('Hello RI BUROM, I am interested in the ' ~ pkg.title ~ ' experience. Please share availability and pricing.') }}" target="_blank" rel="noopener noreferrer" class="rb-button block text-center bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded mb-3">{{ public.content.tour_detail_whatsapp }}</a>
+            <a href="{{ whatsapp_url('Hello RI BUROM, I am interested in the ' ~ tour_title ~ ' experience. Please share availability and pricing.') }}" target="_blank" rel="noopener noreferrer" class="rb-button block text-center bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded mb-3">{{ public.content.tour_detail_whatsapp }}</a>
             <a href="#tour-enquiry" class="rb-action-outline rb-custom-link w-full text-center">{{ public.content.tour_detail_enquiry }}</a>
             {% if pkg.pdf_file %}<a href="{{ pkg.pdf_file|imgsrc }}" target="_blank" rel="noopener noreferrer" class="rb-text-link">{{ public.content.tour_detail_pdf }}</a>{% endif %}
         </aside>
@@ -47,7 +48,7 @@
 
     <section id="tour-enquiry" class="mt-8 max-w-4xl mx-auto scroll-mt-28">
         <div class="rb-page-panel">
-            <h2 class="rb-section-title">Enquire about {{ pkg.title }}</h2>
+            <h2 class="rb-section-title">Enquire about {{ tour_title }}</h2>
             <form action="{{ url_for('send_message') }}" method="post" class="rb-public-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="tour_interest" value="{{ pkg.title }}">

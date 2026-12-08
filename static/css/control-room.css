@@ -181,3 +181,15 @@
 .cr-website-editor .cms-section-picker{width:min(100%,340px);margin:0}
 .cr-website-editor .save-bar{position:static}
 .cr-website-editor label.button{color:#fff}
+
+.cr-itinerary-editor .cr-muted{margin-top:5px}
+.cr-itinerary-overview{margin:12px 0}
+.cr-itinerary-overview summary{cursor:pointer;font-weight:600}
+.cr-itinerary-editor [data-itinerary-rows]{display:grid;gap:12px;margin:14px 0}
+.cr-itinerary-day{min-width:0;padding:12px 14px 14px;border:1px solid var(--cr-line);border-radius:6px}
+.cr-itinerary-day legend{padding:0 6px;font-weight:650;color:var(--cr-forest)}
+.cr-itinerary-day label{display:grid;gap:5px;min-width:0}
+.cr-itinerary-day label :is(input,textarea){width:100%}
+.cr-itinerary-day label .cr-muted{margin:0;display:inline}
+.cr-itinerary-day [data-remove-day]{margin-top:10px}
+.cr-itinerary-overview textarea{display:block;width:100%;margin-top:6px}

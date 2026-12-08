@@ -1,6 +1,17 @@
 {% extends 'control_room/base.html' %}
 {% from 'control_room/macros.html' import field,csrf with context %}
 {% set section='marketplace' %}
+{% macro day_fields(day) %}
+<fieldset class="cr-itinerary-day" data-itinerary-row>
+  <legend data-day-label>Day {{ day.number }}</legend>
+  <div class="cr-form-grid">
+    <label>Day title<input type="text" name="itinerary_title" value="{{ day.title }}"></label>
+    <label><span>Overnight stay <small class="cr-muted">(optional)</small></span><input type="text" name="itinerary_stay" value="{{ day.stay }}"></label>
+    <label class="full">Day plan<textarea name="itinerary_details" rows="4">{{ day.details }}</textarea></label>
+  </div>
+  <button type="button" class="secondary small" data-remove-day aria-label="Remove day {{ day.number }}">Remove day</button>
+</fieldset>
+{% endmacro %}
 {% block title %}{{ 'New Package' if creating else 'Edit Package' }}{% endblock %}
 {% block content %}
 <div class="cr-page-heading"><div><h1>{{ 'New Package' if creating else 'Edit Package' }}</h1><p>{{ 'Copied details are a starting point. Upload new media and save to create a separate package.' if creating and pkg else 'Maintain the itinerary, price and public visibility in one place.' }}</p></div><a class="cr-button secondary" href="{{ url_for('control_room',section='marketplace',tab='packages') }}">Back to packages</a></div>
@@ -15,7 +26,23 @@
 {{ field('category','Category',pkg.category if pkg else '') }}{{ field('difficulty','Difficulty',pkg.difficulty if pkg else '') }}{{ field('best_season','Best season',pkg.best_season if pkg else '') }}
 <label class="full">Overview<textarea name="description" rows="5" required maxlength="10000">{{ pkg.description if pkg else '' }}</textarea></label></div></section>
 <section class="cr-panel"><h2>Starting price</h2><div class="cr-form-grid"><label>Pricing option<select name="price_mode" data-price-mode><option value="amount" {% if pricing.price_mode=='amount' %}selected{% endif %}>Starting amount in INR</option><option value="request" {% if pricing.price_mode=='request' %}selected{% endif %}>Price on request</option><option value="legacy" {% if pricing.price_mode=='legacy' %}selected{% endif %}>Keep / edit existing price text</option></select></label><label>Amount (₹)<input name="price_amount" type="number" min="0.01" max="999999999" step="0.01" value="{{ pricing.price_amount }}" data-price-amount></label><label>Price basis<select name="price_basis"><option value="person" {% if pricing.price_basis!='group' %}selected{% endif %}>Per person</option><option value="group" {% if pricing.price_basis=='group' %}selected{% endif %}>Per group</option></select></label>{{ field('price','Existing price text',pkg.price if pkg else '') }}</div></section>
-<section class="cr-panel"><h2>Itinerary & inclusions</h2><p class="cr-muted">Use one day per line. Add or edit a day below; existing text remains editable.</p><div class="cr-itinerary-tools"><input type="text" data-itinerary-day placeholder="Day details, e.g. Shillong arrival and local sightseeing" aria-label="New itinerary day"><button type="button" class="secondary small" data-add-day>Add day</button></div><label>Day-by-day itinerary<textarea name="itinerary" rows="7" maxlength="20000">{{ (pkg.itinerary or '') if pkg else '' }}</textarea></label><div class="cr-form-grid"><label>Included<textarea name="included" rows="4" maxlength="10000">{{ (pkg.included or '') if pkg else '' }}</textarea></label><label>Excluded<textarea name="excluded" rows="4" maxlength="10000">{{ (pkg.excluded or '') if pkg else '' }}</textarea></label></div></section>
+{% set itinerary = pkg.itinerary_editor if pkg and pkg.itinerary_editor is defined else parse_tour_itinerary(pkg.itinerary if pkg else '') %}
+{% set empty_day = dict(number=1, title='', details='', stay='') %}
+<section class="cr-panel cr-itinerary-editor">
+  <h2>Itinerary</h2>
+  <p class="cr-muted">Add each day in order. Start a line with a dash to make it a list item.</p>
+  <input type="hidden" name="itinerary_builder" value="1">
+  <details class="cr-itinerary-overview" {% if itinerary.overview %}open{% endif %}>
+    <summary>Itinerary overview (optional)</summary>
+    <label>Overview before day one<textarea name="itinerary_overview" rows="3">{{ itinerary.overview }}</textarea></label>
+  </details>
+  <div data-itinerary-rows>
+    {% for day in itinerary.days %}{{ day_fields(day) }}{% else %}{{ day_fields(empty_day) }}{% endfor %}
+  </div>
+  <button type="button" class="secondary" data-add-day>Add day</button>
+  <template id="itinerary-day-template">{{ day_fields(empty_day) }}</template>
+</section>
+<section class="cr-panel"><h2>Inclusions and exclusions</h2><div class="cr-form-grid"><label>Included<textarea name="included" rows="4" maxlength="10000">{{ (pkg.included or '') if pkg else '' }}</textarea></label><label>Excluded<textarea name="excluded" rows="4" maxlength="10000">{{ (pkg.excluded or '') if pkg else '' }}</textarea></label></div></section>
 <section class="cr-panel"><h2>Photos & itinerary PDF</h2><div class="cr-form-grid">{% if not creating and pkg.image_file %}<div><img class="cr-package-cover" src="{{ pkg.image_file|imgsrc }}" alt="Current package cover"><label><input type="checkbox" name="remove_image">Remove current cover</label></div>{% endif %}<label>{{ 'Upload' if creating else 'Replace' }} cover photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>{% if not creating and pkg.pdf_file %}<div><a href="{{ pkg.pdf_file|imgsrc }}" target="_blank" rel="noopener">View current itinerary PDF ↗</a><label><input type="checkbox" name="remove_pdf">Remove current PDF</label></div>{% endif %}<label>{{ 'Upload' if creating else 'Replace' }} itinerary PDF<input type="file" name="pdf" accept="application/pdf"></label></div></section>
 <section class="cr-panel"><h2>Publishing</h2><p class="cr-muted">Saving a published package updates the live website immediately. Clear Published to keep the package private; you can still preview the saved package.</p><div class="cr-form-grid"><label><input type="checkbox" name="published" {% if pkg and pkg.published and (not creating or not pkg.id) %}checked{% endif %}>Published on website</label><label><input type="checkbox" name="featured" {% if pkg and pkg.featured %}checked{% endif %}>Featured on homepage</label>{{ field('sort_order','Display order',pkg.sort_order if pkg else 0,'number') }}</div></section>
 </form>{% endblock %}

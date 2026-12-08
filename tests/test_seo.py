@@ -150,7 +150,7 @@ class SeoFoundationTests(unittest.TestCase):
         ]
         self.assertTrue(item_lists)
         serialized = json.dumps(item_lists)
-        self.assertIn("SEO Test Experience", serialized)
+        self.assertIn("SEO test experience", serialized)
         self.assertIn(
             "https://riburomtours.com/tours/seo-test-experience",
             serialized,
@@ -160,7 +160,7 @@ class SeoFoundationTests(unittest.TestCase):
         body = self.client.get("/tours/seo-test-experience").get_data(as_text=True)
         self.assertEqual(body.lower().count("<title>"), 1)
         self.assertIn(
-            "<title>SEO Test Experience | RI BUROM Meghalaya Experiences</title>",
+            "<title>SEO test experience | RI BUROM Meghalaya Experiences</title>",
             body,
         )
         self.assertIn(
@@ -172,7 +172,7 @@ class SeoFoundationTests(unittest.TestCase):
             node for node in data["@graph"] if node.get("@type") == "TouristTrip"
         ]
         self.assertEqual(len(tourist_trips), 1)
-        self.assertEqual(tourist_trips[0]["name"], "SEO Test Experience")
+        self.assertEqual(tourist_trips[0]["name"], "SEO test experience")
         self.assertEqual(
             tourist_trips[0]["itinerary"]["name"],
             "Meghalaya",

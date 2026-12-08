@@ -1,0 +1,28 @@
+{% macro itinerary_content(value) %}
+  {% for block in itinerary_blocks(value) %}
+    {% if block.kind=='list' %}<ul>{% for item in block['items'] %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% elif block.kind=='heading' %}<p class="rb-itinerary-subheading">{{ block.text }}</p>
+    {% else %}<p>{{ block.text }}</p>{% endif %}
+  {% endfor %}
+{% endmacro %}
+{% set itinerary = parse_tour_itinerary(pkg.itinerary) %}
+{% if itinerary.overview or itinerary.days %}
+<section class="rb-content-section rb-itinerary" aria-labelledby="tour-itinerary-title">
+  <h2 class="rb-section-title" id="tour-itinerary-title">{{ public.content.tour_detail_itinerary }}</h2>
+  {% if itinerary.overview %}<div class="rb-itinerary-copy rb-itinerary-overview">{{ itinerary_content(itinerary.overview) }}</div>{% endif %}
+  {% if itinerary.days %}
+  <ol class="rb-itinerary-days" role="list">
+    {% for day in itinerary.days %}
+    <li class="rb-itinerary-day">
+      <header>
+        {% if day.title %}<span>Day {{ day.number }}</span><h3>{{ day.title }}</h3>
+        {% else %}<h3>Day {{ day.number }}</h3>{% endif %}
+      </header>
+      {% if day.details %}<div class="rb-itinerary-copy">{{ itinerary_content(day.details) }}</div>{% endif %}
+      {% if day.stay %}<p class="rb-itinerary-stay"><strong>Overnight stay</strong><span>{{ day.stay }}</span></p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</section>
+{% endif %}

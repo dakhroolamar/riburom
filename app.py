@@ -41,7 +41,7 @@ from storage import (
 from marketplace_models import Provider, ProviderTypeAssignment, Service
 import cms_media_models
 from cms_pages import public_tour_cards
-from package_operations import format_tour_price
+from package_operations import format_tour_price, format_tour_title, itinerary_blocks, parse_tour_itinerary
 import control_room_models
 from indexnow import notify_indexnow_paths, notify_indexnow_cms_change, notify_indexnow_public_site
 
@@ -378,6 +378,9 @@ def inject_helpers():
         'public': public,
         'home_order_index': home_order_index,
         'format_tour_price': format_tour_price,
+        'format_tour_title': format_tour_title,
+        'parse_tour_itinerary': parse_tour_itinerary,
+        'itinerary_blocks': itinerary_blocks,
         'featured_story_key': hashlib.sha256(json.dumps([
             settings.blog_title, settings.blog_image, settings.blog_excerpt, settings.blog_url
         ]).encode('utf-8')).hexdigest(),
@@ -1224,7 +1227,7 @@ def edit_package(id):
         abort(409, description='This package changed. Reload it before saving.')
     from package_operations import package_input, editor_draft, editor_values, readiness
     try:
-        values = package_input(request.form)
+        values = package_input(request.form, pkg.itinerary)
     except ValueError as error:
         flash(str(error), 'error')
         draft = editor_draft(pkg, request.form)

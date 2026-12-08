@@ -94,7 +94,7 @@ class PaperUiContractTests(unittest.TestCase):
 
     def test_tour_art_is_separate_from_dynamic_title(self):
         source = (ROOT / 'templates/tour_detail.html').read_text(encoding='utf-8')
-        self.assertIn('<h1 class="rb-hero-title">{{ pkg.title }}</h1>', source)
+        self.assertIn('<h1 class="rb-hero-title">{{ tour_title }}</h1>', source)
         self.assertIn('<figure class="rb-tour-art"><img', source)
         self.assertNotIn('background-image:', source)
         for field in ('location', 'duration', 'difficulty', 'itinerary', 'included',

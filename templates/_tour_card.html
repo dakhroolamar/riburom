@@ -1,12 +1,13 @@
 {% macro tour_card(package, heading, label, featured=false) -%}
 <article class="rb-trip-card{% if featured %} rb-experience-card{% endif %}">
-    {% set detail_url = url_for('tour_detail', slug=package.slug) %}
+    {% set title_id = 'tour-card-title-' ~ package.id %}
+    <a class="rb-trip-link" href="{{ url_for('tour_detail', slug=package.slug) }}" aria-labelledby="{{ title_id }}">
     {% set cover = covers.get(package.id, package.image_file|imgsrc) %}
     {% if cover %}
-    <a class="rb-trip-cover" href="{{ detail_url }}" aria-label="{{ package.title }}">
+    <span class="rb-trip-cover">
         {% set sources = cms_card_srcset(cover) if cms_card_srcset is defined else '' %}
         <img src="{{ cover }}" {% if sources %}srcset="{{ sources }}" sizes="(min-width: 1050px) 30vw, (min-width: 640px) 46vw, 90vw"{% endif %} alt="" loading="lazy" decoding="async">
-    </a>
+    </span>
     {% endif %}
     {% if package.category or package.duration %}
     <p class="rb-trip-meta">
@@ -14,13 +15,14 @@
         {% if package.duration %}<span>{{ package.duration }}</span>{% endif %}
     </p>
     {% endif %}
-    <{{ heading }} class="rb-trip-title">{{ package.title }}</{{ heading }}>
+    <{{ heading }} class="rb-trip-title" id="{{ title_id }}">{{ format_tour_title(package.title) }}</{{ heading }}>
     {% if package.location %}<p class="rb-trip-place">{{ package.location }}</p>{% endif %}
     {% if package.description %}<p class="rb-trip-description">{{ package.description }}</p>{% endif %}
     <div class="rb-trip-footer">
         {% set price, has_amount = format_tour_price(package.price) %}
         {% if price %}<p>{% if has_amount %}{{ public.content.tours_price_prefix }} {% endif %}{{ price }}</p>{% endif %}
-        <a class="rb-text-link" href="{{ detail_url }}" aria-label="{{ label }}: {{ package.title }}">{{ label }}</a>
+        <span class="rb-text-link">{{ label }}</span>
     </div>
+    </a>
 </article>
 {%- endmacro %}

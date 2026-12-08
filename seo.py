@@ -9,6 +9,7 @@ from flask import Response, g, request, url_for
 
 from marketplace_models import Provider
 from models import Package
+from package_operations import format_tour_title
 from storage import imgsrc
 
 
@@ -211,7 +212,7 @@ def _page_metadata(endpoint):
                     {
                         "@type": "ListItem",
                         "position": position,
-                        "name": pkg.title,
+                        "name": format_tour_title(pkg.title),
                         "url": SEO_BASE_URL + url_for("tour_detail", slug=pkg.slug),
                     }
                     for position, pkg in enumerate(packages, start=1)
@@ -224,7 +225,8 @@ def _page_metadata(endpoint):
         if pkg is None:
             pkg = Package.query.filter_by(slug=slug, published=True).first()
         if pkg:
-            title = f"{pkg.title} | RI BUROM Meghalaya Experiences"
+            tour_title = format_tour_title(pkg.title)
+            title = f"{tour_title} | RI BUROM Meghalaya Experiences"
             description = _clean_description(pkg.description)
             canonical = SEO_BASE_URL + url_for("tour_detail", slug=pkg.slug)
             metadata["og_type"] = "website"
@@ -232,14 +234,14 @@ def _page_metadata(endpoint):
             breadcrumbs = [
                 ("Home", SEO_BASE_URL + "/"),
                 ("Tours & Experiences", SEO_BASE_URL + "/all_tours"),
-                (pkg.title, canonical),
+                (tour_title, canonical),
             ]
             trip_id = canonical + "#tour"
             main_entity = {"@id": trip_id}
             tourist_trip = {
                 "@type": "TouristTrip",
                 "@id": trip_id,
-                "name": pkg.title,
+                "name": tour_title,
                 "description": description,
                 "url": canonical,
                 "provider": {"@id": f"{SEO_BASE_URL}/#organization"},
@@ -497,7 +499,7 @@ def _llms_response():
     if packages:
         lines.extend(["", "## Published experiences"])
         lines.extend(
-            f"- {pkg.title}: {SEO_BASE_URL}{url_for('tour_detail', slug=pkg.slug)}"
+            f"- {format_tour_title(pkg.title)}: {SEO_BASE_URL}{url_for('tour_detail', slug=pkg.slug)}"
             for pkg in packages
         )
     if providers:
