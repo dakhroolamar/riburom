@@ -41,7 +41,7 @@ CONTENT_FIELDS = [
     'home_tours_eyebrow', 'home_tours_title', 'home_tours_all', 'home_tour_button', 'home_tours_empty',
     'home_why_eyebrow', 'home_why_title', 'home_why_text',
     'why1_title', 'why1_text', 'why2_title', 'why2_text', 'why3_title', 'why3_text', 'why4_title', 'why4_text',
-    'blog_eyebrow', 'contact_title', 'contact_text',
+    'blog_eyebrow', 'travel_enquiry_title', 'travel_enquiry_intro',
     'form_name', 'form_email', 'form_phone', 'form_travellers', 'form_dates', 'form_tour', 'form_message',
     'form_submit', 'form_dates_placeholder', 'form_tour_placeholder', 'whatsapp_text', 'whatsapp_message',
     'tours_page_title', 'tours_page_eyebrow', 'tours_page_heading', 'tours_page_intro', 'tours_empty',
@@ -57,7 +57,7 @@ CONTENT_FIELDS = [
 MAX_TEXT_LENGTHS = {
     'site_title': 300, 'meta_description': 500, 'og_title': 300, 'og_description': 1000,
     'hero_title': 300, 'hero_subtitle': 3000, 'home_about_text': 5000,
-    'home_why_text': 5000, 'contact_text': 5000, 'whatsapp_message': 2000,
+    'home_why_text': 5000, 'travel_enquiry_intro': 5000, 'whatsapp_message': 2000,
 }
 
 SECTION_STYLE_DEFAULTS = {

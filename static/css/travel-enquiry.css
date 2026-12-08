@@ -1,0 +1,86 @@
+.rb-enquiry-brand {
+  display:block;
+  margin-bottom:1rem;
+  color:var(--rb-primary);
+  font-size:.82rem;
+  font-weight:700;
+  letter-spacing:.08em;
+}
+.rb-enquiry-fields, .rb-enquiry-dates {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:1.25rem;
+}
+.rb-enquiry-wide { grid-column:1/-1; min-width:0; }
+.rb-enquiry-fields :is(input, select, textarea) {
+  display:block;
+  max-width:100%;
+  border-radius:6px;
+  background-color:#fff;
+}
+.rb-enquiry-thanks {
+  margin:1.5rem 0;
+  font-size:.92rem;
+  line-height:1.6;
+}
+.rb-enquiry-actions { position:relative; }
+.rb-enquiry-feedback {
+  scroll-margin-top:6rem;
+  transition-property:none;
+}
+.rb-enquiry-feedback:is([data-state="success"], [data-state="error"]) {
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  margin-bottom:.75rem;
+  padding:.75rem 1rem;
+  border:1px solid #b9d4bf;
+  border-radius:8px;
+  background:#edf5ef;
+  color:#16462d;
+  font-weight:600;
+}
+.rb-enquiry-feedback[data-state="error"] {
+  border-color:#e6bdb6;
+  background:#fff0ed;
+  color:#852b21;
+}
+.rb-enquiry-actions.is-enhanced .rb-enquiry-feedback {
+  position:absolute;
+  z-index:2;
+  inset:auto 0 100%;
+  box-shadow:0 8px 24px #172d2033;
+}
+.rb-enquiry-dismiss {
+  flex:none;
+  min-width:2rem;
+  min-height:2rem;
+  margin-left:auto;
+  color:inherit;
+  font-size:1.4rem;
+}
+.rb-enquiry-confetti {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.rb-enquiry-confetti span {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:6px;
+  height:10px;
+  border-radius:2px;
+  animation:rb-enquiry-confetti .85s ease-out both;
+}
+@keyframes rb-enquiry-confetti {
+  from { opacity:1; transform:scale(.4); }
+  60% { opacity:1; }
+  to { opacity:0; transform:translate(var(--x),var(--y)) rotate(var(--rotation)); }
+}
+@media (min-width:640px) {
+  .rb-enquiry-fields, .rb-enquiry-dates { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .rb-enquiry-confetti { display:none; }
+}

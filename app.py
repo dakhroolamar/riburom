@@ -182,7 +182,8 @@ PUBLIC_SITE_DEFAULTS = {
         'why4_title': 'Responsible Travel', 'why4_text': 'Support local livelihoods while treating landscapes and communities with care.',
         'blog_eyebrow': 'Stories from the Journey',
         'story_category': 'Folklore & Legends',
-        'contact_title': 'Plan Your Journey', 'contact_text': 'Tell us what you are looking for and we will help you plan the next step.',
+        'travel_enquiry_title': 'Travel Enquiry Details',
+        'travel_enquiry_intro': 'To help us prepare the best travel package and quotation for you, kindly provide the following details:',
         'form_name': 'Your Name', 'form_email': 'Email Address', 'form_phone': 'WhatsApp / Phone', 'form_travellers': 'Number of Travellers',
         'form_dates': 'Preferred Travel Dates', 'form_tour': 'Tour / Experience', 'form_message': 'Message', 'form_submit': 'Send Enquiry',
         'form_dates_placeholder': 'e.g. 12–15 October 2026', 'form_tour_placeholder': 'What are you interested in?',
@@ -702,6 +703,13 @@ def readyz():
 # ------------------------------------------------------------
 # Public routes
 # ------------------------------------------------------------
+TRAVEL_ENQUIRY_PREFERENCES = {
+    'meal_plan': ('Meal Plan', ('Breakfast', 'MAP', 'Full Board', 'No Meals')),
+    'accommodation': ('Accommodation Preference', ('Budget', 'Standard', 'Deluxe', 'Luxury')),
+    'vehicle': ('Vehicle Preference', ('Innova', 'Ertiga', 'Tempo Traveller', 'Other')),
+}
+
+
 @app.route('/')
 def home():
     settings, about_row = public_settings_and_about()
@@ -712,7 +720,8 @@ def home():
     hero_logo = settings.hero_logo or settings.header_mark or settings.header_wordmark
     reviews = TravellerReview.query.options(joinedload(TravellerReview.attachments)).filter_by(status="published", is_visible=True).order_by(TravellerReview.created_at.desc(), TravellerReview.id.desc()).limit(40).all()
     return render_template('index.html', hero_image=about_row.hero_image if about_row else None,
-                           hero_logo=hero_logo, packages=featured, covers=covers, settings=settings, reviews=reviews)
+                           hero_logo=hero_logo, packages=featured, covers=covers, settings=settings, reviews=reviews,
+                           travel_enquiry_preferences=TRAVEL_ENQUIRY_PREFERENCES)
 
 
 @app.post('/reviews')
@@ -940,9 +949,26 @@ def about():
     return render_template('about.html', about=about_row, team=team, settings=settings, sections=sections)
 
 
+def travel_enquiry_response(message, status=200):
+    if request.accept_mimetypes.best_match(('text/html', 'application/json')) == 'application/json':
+        return {'message': message}, status
+
+    category = 'travel-enquiry-success' if status == 200 else 'travel-enquiry-error'
+    flash(message, category)
+    return redirect(url_for('home', _anchor='travel-enquiry-feedback'), code=303)
+
+
 @app.route('/send_message', methods=['POST'])
 @limiter.limit('5 per minute')
 def send_message():
+    is_travel_enquiry = request.form.get('enquiry_type') == 'travel'
+
+    def invalid(message):
+        if is_travel_enquiry:
+            return travel_enquiry_response(message, 400)
+        flash(message, 'error')
+        return redirect('/#contact')
+
     name = (request.form.get('name') or '').strip()
     email = (request.form.get('email') or '').strip()
     phone = (request.form.get('phone') or '').strip()
@@ -951,23 +977,28 @@ def send_message():
     message = (request.form.get('message') or '').strip()
     travellers_raw = (request.form.get('travellers') or '').strip()
     if not name or len(name) > 120:
-        flash('Please provide a valid name.', 'error'); return redirect('/#contact')
-    if not email or len(email) > 254 or not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email):
-        flash('Please provide a valid email address.', 'error'); return redirect('/#contact')
-    if len(phone) > 40 or len(travel_dates) > 120 or len(tour_interest) > 200 or len(message) > 5000 or not message:
-        flash('One of the fields is invalid or too long. Please try again.', 'error'); return redirect('/#contact')
+        return invalid('Please provide a valid name.')
+    if (email or not is_travel_enquiry) and (len(email) > 254 or not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email)):
+        return invalid('Please provide a valid email address.')
+    if len(phone) > 40 or len(travel_dates) > 120 or len(tour_interest) > 200 or len(message) > 5000 or (not message and not is_travel_enquiry):
+        return invalid('One of the fields is invalid or too long. Please try again.')
+    if is_travel_enquiry and not phone:
+        return invalid('Please provide a contact number.')
     if phone and (not re.fullmatch(r'[+\d\s().-]+', phone) or not 7 <= len(re.sub(r'\D', '', phone)) <= 15):
-        flash('Please provide a valid contact phone number.', 'error'); return redirect('/#contact')
+        return invalid('Please provide a valid contact phone number.')
     if travel_dates and re.fullmatch(r'[+-]?\d+', travel_dates):
-        flash('Please provide travel dates, for example 12–15 October 2026, or say your dates are flexible.', 'error'); return redirect('/#contact')
+        return invalid('Please provide travel dates, for example 12–15 October 2026, or say your dates are flexible.')
     if request.form.get('travel_start') or request.form.get('travel_end'):
         try:
             start = datetime.fromisoformat(request.form.get('travel_start', '')).date()
-            end = datetime.fromisoformat(request.form.get('travel_end') or request.form['travel_start']).date()
+            end_raw = request.form.get('travel_end') or ('' if is_travel_enquiry else request.form['travel_start'])
+            end = datetime.fromisoformat(end_raw).date()
             if end < start:
                 raise ValueError
         except ValueError:
-            flash('Please choose valid departure and return dates.', 'error'); return redirect('/#contact')
+            if is_travel_enquiry:
+                return invalid('Please enter both travel dates, with departure on or after arrival.')
+            return invalid('Please choose valid departure and return dates.')
         travel_dates = f'{start.isoformat()} – {end.isoformat()}'
     travellers = None
     if travellers_raw:
@@ -975,7 +1006,28 @@ def send_message():
             travellers = int(travellers_raw)
             if travellers < 1 or travellers > 999: raise ValueError
         except ValueError:
-            flash('Number of travellers must be a whole number between 1 and 999.', 'error'); return redirect('/#contact')
+            return invalid('Number of travellers must be a whole number between 1 and 999.')
+    if is_travel_enquiry:
+        details = []
+        for field, (label, options) in TRAVEL_ENQUIRY_PREFERENCES.items():
+            value = (request.form.get(field) or '').strip()
+            if value and value not in options:
+                return invalid(f'Please choose a valid option for {label.lower()}.')
+            if value:
+                details.append(f'{label}: {value}')
+
+        for field, label, limit in (
+            ('duration', 'Duration', 120),
+            ('pickup_drop', 'Pickup & Drop Location', 300),
+        ):
+            value = (request.form.get(field) or '').strip()
+            if len(value) > limit:
+                return invalid(f'{label} must be {limit} characters or fewer.')
+            if value:
+                details.append(f'{label}: {value}')
+        if message:
+            details.append(f'Special Requirements: {message}')
+        message = '\n'.join(details)
     enquiry = Message(
         name=name,
         email=email,
@@ -1010,6 +1062,8 @@ def send_message():
     db.session.commit()
     dispatch_notification_outbox(outbox_ids)
 
+    if is_travel_enquiry:
+        return travel_enquiry_response('Your enquiry has been sent. We’ll get back to you soon.')
     flash("Thanks! Your message has been sent — we'll get back to you soon.", 'success')
     return redirect('/#contact')
 
@@ -1499,7 +1553,7 @@ def update_public_site():
         'home_about_eyebrow','home_about_title','home_about_text','home_tours_eyebrow','home_tours_title','home_tours_all',
         'home_tour_button','home_tours_empty','home_why_eyebrow','home_why_title','home_why_text',
         'why1_title','why1_text','why2_title','why2_text','why3_title','why3_text','why4_title','why4_text',
-        'blog_eyebrow','contact_title','contact_text','form_name','form_email','form_phone','form_travellers','form_dates',
+        'blog_eyebrow','travel_enquiry_title','travel_enquiry_intro','form_name','form_email','form_phone','form_travellers','form_dates',
         'form_tour','form_message','form_submit','form_dates_placeholder','form_tour_placeholder','whatsapp_text','whatsapp_message',
         'tours_page_title','tours_page_eyebrow','tours_page_heading','tours_page_intro','tours_empty','tours_view_button','tours_price_prefix',
         'about_page_title','about_page_eyebrow','about_page_intro','tour_detail_overview','tour_detail_itinerary',
@@ -1928,7 +1982,10 @@ def add_security_headers(response):
 
 @app.errorhandler(CSRFError)
 def handle_csrf_error(e):
-    flash('The form expired or was submitted from an invalid session. Please try again.', 'error')
+    message = 'The form expired or was submitted from an invalid session. Please try again.'
+    if request.endpoint == 'send_message' and request.form.get('enquiry_type') == 'travel':
+        return travel_enquiry_response('The form session expired. Reload the page before submitting again.', 400)
+    flash(message, 'error')
     return redirect(url_for('home'))
 
 

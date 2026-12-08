@@ -78,6 +78,70 @@ class NotificationOutboxIntegrationTests(unittest.TestCase):
             """
         )
 
+    def test_travel_enquiry_can_submit_in_place_without_email(self):
+        self._run(
+            """
+            from unittest.mock import patch
+
+            import wsgi
+            from app import app, run_deploy_bootstrap
+            from models import Message, NotificationOutbox, SiteSettings
+
+            app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
+            run_deploy_bootstrap()
+            client = app.test_client()
+            form = {
+                'enquiry_type': 'travel',
+                'name': 'Travel Visitor',
+                'phone': '+91 9876543210',
+                'travellers': '4',
+                'meal_plan': 'MAP',
+                'accommodation': 'Deluxe',
+                'vehicle': 'Innova',
+                'duration': '4 days, 3 nights',
+                'travel_start': '2027-02-10',
+                'travel_end': '2027-02-13',
+                'pickup_drop': 'Shillong hotel',
+                'tour_interest': 'Sohra and Dawki',
+                'message': 'Child seat',
+            }
+            headers = {'Accept': 'application/json'}
+
+            invalid = client.post('/send_message', data={**form, 'travel_end': '2027-02-08'}, headers=headers)
+            assert invalid.status_code == 400
+            assert 'departure on or after arrival' in invalid.json['message']
+
+            with patch('notifications.dispatch_notification_outbox') as dispatch:
+                submitted = client.post('/send_message', data=form, headers=headers)
+            assert submitted.status_code == 200
+            assert 'Your enquiry has been sent' in submitted.json['message']
+            assert 'Location' not in submitted.headers
+            dispatch.assert_called_once()
+
+            with app.app_context():
+                enquiry = Message.query.one()
+                assert enquiry.phone == form['phone'] and not enquiry.email
+                assert enquiry.travellers == 4
+                assert enquiry.travel_dates == '2027-02-10 – 2027-02-13'
+                assert enquiry.tour_interest == form['tour_interest']
+                notification = NotificationOutbox.query.one()
+                for line in (
+                    'Meal Plan: MAP', 'Accommodation Preference: Deluxe', 'Vehicle Preference: Innova',
+                    'Duration: 4 days, 3 nights', 'Pickup & Drop Location: Shillong hotel',
+                    'Special Requirements: Child seat',
+                ):
+                    assert line in enquiry.message
+                    assert line in notification.body
+
+            fallback = client.post('/send_message', data=form, follow_redirects=True)
+            assert fallback.history[0].status_code == 303
+            assert fallback.history[0].location == '/#travel-enquiry-feedback'
+            page = fallback.data.decode()
+            assert page.count('Your enquiry has been sent') == 1
+            assert page.index('id="travel-enquiry-feedback"') < page.index('Your enquiry has been sent')
+            """
+        )
+
     def test_outbox_delivery_updates_exact_record(self):
         self._run(
             """

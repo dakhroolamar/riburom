@@ -30,11 +30,11 @@ CONTENT = {
     'home_about_gallery': ['home_about_eyebrow', 'home_about_title', 'home_about_text'],
     'home_tours': ['home_tours_eyebrow', 'home_tours_title', 'home_tours_all'],
     'home_why': ['home_why_eyebrow', 'home_why_title', 'home_why_text'] + [f'why{n}_{part}' for n in range(1, 5) for part in ('title', 'text')],
-    'home_blog': ['blog_eyebrow'], 'home_contact': ['contact_title', 'contact_text'],
+    'home_blog': ['blog_eyebrow'], 'home_contact': ['travel_enquiry_title', 'travel_enquiry_intro'],
     'tours': ['tours_page_eyebrow', 'tours_page_heading', 'tours_page_intro', 'tours_empty'],
     'tour-detail': ['tour_detail_overview', 'tour_detail_itinerary', 'tour_detail_included', 'tour_detail_excluded'],
     'about': ['about_page_eyebrow', 'about_page_heading', 'about_page_intro'],
-    'contact': ['contact_title', 'contact_text', 'form_submit'],
+    'contact': ['travel_enquiry_title', 'travel_enquiry_intro', 'form_submit'],
     'footer_partners': ['footer_explore', 'footer_contact', 'footer_qr', 'footer_instagram_button'],
 }
 
