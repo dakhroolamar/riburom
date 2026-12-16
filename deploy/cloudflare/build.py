@@ -156,7 +156,8 @@ def main():
         if args.enable_live_outbox:
             config["vars"]["OUTBOX_SCHEDULED"] = "true"
             config["vars"]["RIBUROM_LIVE_OUTBOX_APPROVED"] = "true"
-            config["triggers"] = {"crons": ["*/5 * * * *"]}
+            # New enquiries use immediate alarms. Space out recovery scans so Neon can suspend.
+            config["triggers"] = {"crons": ["0 */2 * * *"]}
         config["routes"] = [
             {"pattern": hostname, "custom_domain": True}
             for hostname in (PRODUCTION_HOST, f"www.{PRODUCTION_HOST}")

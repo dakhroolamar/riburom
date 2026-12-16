@@ -57,7 +57,7 @@ class ProductionCandidateTests(unittest.TestCase):
             subprocess.run(command + ["--production-live", "--enable-live-outbox", "--output", directory],
                            env=env, check=True, capture_output=True)
             config = json.loads((Path(directory) / "wrangler.jsonc").read_text())
-            self.assertEqual(config["triggers"]["crons"], ["*/5 * * * *"])
+            self.assertEqual(config["triggers"]["crons"], ["0 */2 * * *"])
             self.assertTrue(outbox_handoff.scheduled_outbox_allowed(SimpleNamespace(**config["vars"])))
             self.assertEqual(config["routes"], [
                 {"pattern": "riburomtours.com", "custom_domain": True},

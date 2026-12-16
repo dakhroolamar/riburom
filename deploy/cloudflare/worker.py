@@ -366,7 +366,7 @@ class FlaskApplication(DurableObject):
             result = process_outbox_ids(ids)
         for outbox_id in ids:
             sql.exec("DELETE FROM enquiry_outbox_wakeup WHERE id = ?", outbox_id)
-        # Failed deliveries remain in Neon for the five-minute Cron fallback.
+        # Failed deliveries remain in Neon for the next scheduled recovery scan.
         if sql.exec("SELECT count(*) AS remaining FROM enquiry_outbox_wakeup").one().remaining:
             await self.ctx.storage.setAlarm(int(time() * 1000))
         print(f"Immediate outbox processed: sent={result['sent']} failed={result['failed']} skipped={result['skipped']}")
